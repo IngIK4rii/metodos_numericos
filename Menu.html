@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métodos Numéricos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c10;
+  --ink: #e8f4f8;
+  --muted: #4a6070;
+  --line: #111d25;
+  --surface: #0d1419;
+  --mono: 'DM Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 0% 50%, rgba(0,200,255,0.04), transparent),
+    radial-gradient(ellipse 50% 60% at 100% 20%, rgba(0,255,180,0.03), transparent);
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 3rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-logo {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.topbar-meta {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.topbar-counter {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.75rem;
+  border-radius: 2rem;
+  letter-spacing: 0.08em;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 3rem 3rem 2.5rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.hero-title span {
+  display: block;
+  color: #00cfff;
+}
+
+.hero-desc {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 0.75rem;
+  max-width: 400px;
+}
+
+/* ── MENU ── */
+.menu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-item {
+  display: grid;
+  grid-template-columns: 80px 1fr auto auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.8rem 3rem;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  overflow: hidden;
+}
+
+.menu-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: var(--item-color, var(--ink));
+  transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 20px var(--item-color, transparent);
+}
+
+.menu-item:hover::before { width: 4px; }
+
+.menu-item:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.menu-item:hover .item-num {
+  color: var(--item-color, var(--ink));
+  text-shadow: 0 0 20px var(--item-color, transparent);
+}
+
+.menu-item:hover .item-arrow {
+  transform: translateX(6px);
+  opacity: 1;
+  color: var(--item-color, var(--ink));
+}
+
+.menu-item:hover .item-name {
+  letter-spacing: 0.02em;
+}
+
+.item-num {
+  font-family: var(--display);
+  font-size: 2.5rem;
+  color: rgba(255,255,255,0.08);
+  transition: color 0.2s, text-shadow 0.2s;
+  line-height: 1;
+}
+
+.item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.item-name {
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  transition: letter-spacing 0.2s;
+  color: var(--ink);
+}
+
+.item-desc {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.item-tag {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2rem;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--item-color, var(--muted));
+  white-space: nowrap;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.menu-item:hover .item-tag {
+  border-color: var(--item-color, var(--muted));
+  background: rgba(255,255,255,0.03);
+}
+
+.item-arrow {
+  font-size: 1.2rem;
+  color: var(--muted);
+  opacity: 0.4;
+  transition: transform 0.25s, opacity 0.2s, color 0.2s;
+}
+
+.menu-item.disabled {
+  opacity: 0.25;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ── FOOTER ── */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.footer-text {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.footer-dots {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.footer-dots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.menu-item { animation: slideIn 0.45s ease both; }
+.menu-item:nth-child(1) { animation-delay: 0.05s; }
+.menu-item:nth-child(2) { animation-delay: 0.12s; }
+.menu-item:nth-child(3) { animation-delay: 0.19s; }
+.menu-item:nth-child(4) { animation-delay: 0.26s; }
+.menu-item:nth-child(5) { animation-delay: 0.33s; }
+
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+.topbar, .hero, .footer { animation: fadeIn 0.5s ease both; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .topbar, .hero, .menu-item, .footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .menu-item { grid-template-columns: 50px 1fr auto; gap: 1rem; }
+  .item-tag { display: none; }
+  .hero-desc { display: none; }
+  .hero-title { font-size: 4rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-logo">MN</div>
+  <div class="topbar-meta">Métodos Numéricos — 2025</div>
+  <div class="topbar-counter">4 activos / 1 próximos</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">// Selecciona un método para comenzar</div>
+  <h1 class="hero-title">
+    MÉTODOS
+    <span>NUMÉRICOS</span>
+  </h1>
+  <p class="hero-desc">
+    Herramientas interactivas para el cálculo y verificación de métodos numéricos aplicados.
+  </p>
+</div>
+
+<!-- MENU -->
+<nav class="menu">
+
+  <a class="menu-item" href="Metodos_numericos/index.html"
+     style="--item-color: #00e5a0;">
+    <div class="item-num">01</div>
+    <div class="item-body">
+      <div class="item-name">Error Absoluto, Relativo y Porcentual</div>
+      <div class="item-desc">Cálculo y comparación de tipos de error numérico</div>
+    </div>
+    <div class="item-tag">Errores</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+  <a class="menu-item" href="Metodos_numericos/biseccion.html"
+     style="--item-color: #00cfff;">
+    <div class="item-num">02</div>
+    <div class="item-body">
+      <div class="item-name">Método de Bisección</div>
+      <div class="item-desc">División iterativa del intervalo para hallar raíces</div>
+    </div>
+    <div class="item-tag">Raíces</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+  <a class="menu-item" href="Metodos_numericos/gauses.html"
+       style="--item-color: #ff6b6b;">
+    <div class="item-num">03</div>
+    <div class="item-body">
+      <div class="item-name">GAUSSIANA</div>
+      <div class="item-desc">Eliminacion GAUSSIANA</div>
+    </div>
+    <div class="item-tag">algebra lineal</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+  <a class="menu-item" href="Metodos_numericos/Jacobi.html"
+       style="--item-color: #a78bfa;">
+    <div class="item-num">04</div>
+    <div class="item-body">
+      <div class="item-name">Jacobi</div>
+      <div class="item-desc">Metodo de jocabi</div>
+    </div>
+    <div class="item-tag">Próximo</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+  <a class="menu-item" href="Metodos_numericos/GaussJordan.html"
+       style="--item-color: #fbbf24;">
+    <div class="item-num">05</div>
+    <div class="item-body">
+      <div class="item-name">Gauss-Jordan</div>
+      <div class="item-desc">avanzado</div>
+    </div>
+    <div class="item-tag">Algebra Lineal</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+  <a class="menu-item" href="Metodos_numericos/GaussSaidel.html"
+       style="--item-color: #1c862a;">
+    <div class="item-num">06</div>
+    <div class="item-body">
+      <div class="item-name">Gauss-Saidel</div>
+      <div class="item-desc">avanzado</div>
+    </div>
+    <div class="item-tag">Algebra Lineal</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+</nav>
+<a class="menu-item" href="Metodos_numericos/trapecio.html"
+       style="--item-color: #f2f545;">
+    <div class="item-num">07</div>
+    <div class="item-body">
+      <div class="item-name">Trapecio & Simpson</div>
+      <div class="item-desc"></div>
+    </div>
+    <div class="item-tag">Algebra Lineal</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+</nav>
+
+</nav>
+<a class="menu-item" href="Metodos_numericos/Interpolacion.html"
+       style="--item-color: #5f45f5;">
+    <div class="item-num">08</div>
+    <div class="item-body">
+      <div class="item-name">Interpolación</div>
+      <div class="item-desc"></div>
+    </div>
+    <div class="item-tag">Algebra Lineal</div>
+    <div class="item-arrow">→</div>
+  </a>
+
+</nav>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-text">5 métodos disponibles</div>
+  <div class="footer-dots">
+    <span style="background:#00e5a0; box-shadow: 0 0 6px #00e5a0;"></span>
+    <span style="background:#00cfff; box-shadow: 0 0 6px #00cfff;"></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="footer-text">Cálculo Numérico — v1.0</div>
+</footer>
+
+</body>
+</html>

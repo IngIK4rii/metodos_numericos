@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Errores</title>
+    <style>
+        /* ========== RESET GENERAL ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* Para que el padding no afecte el tamaño total */
+        }
+
+        /* ========== ESTILOS DEL BODY ========== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Gradiente morado */
+            min-height: 100vh; /* Altura mínima de toda la pantalla */
+            display: flex; /* Flexbox para centrar contenido */
+            justify-content: center; /* Centrar horizontalmente */
+            align-items: center; /* Centrar verticalmente */
+            padding: 20px;
+        }
+
+        /* ========== CONTENEDOR PRINCIPAL ========== */
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px; /* Esquinas redondeadas */
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); /* Sombra para profundidad */
+            max-width: 500px;
+            width: 100%;
+        }
+
+        /* ========== TÍTULO PRINCIPAL ========== */
+        h1 {
+            color: #667eea; /* Color morado */
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        /* ========== SUBTÍTULO ========== */
+        .subtitle {
+            text-align: center;
+            color: #666; /* Gris oscuro */
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* ========== GRUPO DE INPUTS ========== */
+        .input-group {
+            margin-bottom: 20px; /* Espacio entre grupos */
+        }
+
+        /* ========== ETIQUETAS DE LOS INPUTS ========== */
+        label {
+            display: block; /* Para que ocupe toda la línea */
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600; /* Negrita */
+            font-size: 14px;
+        }
+
+        /* ========== CAMPOS DE ENTRADA ========== */
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0; /* Borde gris claro */
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s; /* Animación suave del borde */
+        }
+
+        /* Efecto cuando el input está enfocado */
+        input:focus {
+            outline: none; /* Quitar el borde por defecto */
+            border-color: #667eea; /* Cambiar a morado cuando está activo */
+        }
+
+        /* ========== BOTÓN DE CALCULAR ========== */
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Gradiente morado */
+            color: white;
+            border: none; /* Sin borde */
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer; /* Manita al pasar el mouse */
+            transition: transform 0.2s; /* Animación de movimiento */
+            margin-top: 10px;
+        }
+
+        /* Efecto al pasar el mouse sobre el botón */
+        button:hover {
+            transform: translateY(-2px); /* Levanta el botón 2px */
+        }
+
+        /* Efecto al hacer click */
+        button:active {
+            transform: translateY(0); /* Vuelve a su posición original */
+        }
+
+        /* ========== SECCIÓN DE RESULTADOS ========== */
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa; /* Gris muy claro */
+            border-radius: 12px;
+            display: none; /* Oculto por defecto */
+        }
+
+        /* Mostrar resultados con animación */
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s; /* Animación de aparición */
+        }
+
+        /* ========== ANIMACIÓN DE APARICIÓN ========== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0; /* Invisible */
+                transform: translateY(10px); /* Desplazado hacia abajo */
+            }
+            to {
+                opacity: 1; /* Visible */
+                transform: translateY(0); /* En su posición */
+            }
+        }
+
+        /* ========== CADA ITEM DE RESULTADO ========== */
+        .result-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea; /* Barra morada a la izquierda */
+        }
+
+        /* Quitar margen del último elemento */
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ========== ETIQUETA DEL RESULTADO ========== */
+        .result-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* ========== VALOR DEL RESULTADO ========== */
+        .result-value {
+            font-size: 24px;
+            color: #333;
+            font-weight: 700; /* Muy negrita */
+        }
+
+        /* ========== FÓRMULA MATEMÁTICA ========== */
+        .formula {
+            font-size: 12px;
+            color: #999; /* Gris claro */
+            font-style: italic; /* Cursiva */
+            margin-top: 5px;
+        }
+
+        /* ========== MENSAJE DE ERROR ========== */
+        .error-message {
+            color: #e74c3c; /* Rojo */
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none; /* Oculto por defecto */
+        }
+
+        /* Mostrar mensaje de error */
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Calculadora de Errores</h1>
+        <p class="subtitle">Calcula el error absoluto, relativo y porcentual</p>
+
+        <div class="input-group">
+            <label for="valorReal">Valor Real (Teórico)</label>
+            <input type="number" id="valorReal" placeholder="Ej: 100" step="any">
+        </div>
+
+        <div class="input-group">
+            <label for="valorMedido">Valor Medido (Experimental)</label>
+            <input type="number" id="valorMedido" placeholder="Ej: 98.5" step="any">
+        </div>
+
+        <button onclick="calcularErrores()">Calcular Errores</button>
+
+        <div class="error-message" id="errorMessage">
+            Por favor, ingresa ambos valores
+        </div>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <div class="result-label">Error Absoluto</div>
+                <div class="result-value" id="errorAbsoluto">-</div>
+                <div class="formula">|Valor Real - Valor Medido|</div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Error Relativo</div>
+                <div class="result-value" id="errorRelativo">-</div>
+                <div class="formula">Error Absoluto / |Valor Real|</div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Error Porcentual</div>
+                <div class="result-value" id="errorPorcentual">-</div>
+                <div class="formula">Error Relativo × 100%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcularErrores() {
+            // Obtener los valores
+            const valorReal = parseFloat(document.getElementById('valorReal').value);
+            const valorMedido = parseFloat(document.getElementById('valorMedido').value);
+            
+            // Validar que los campos no estén vacíos
+            if (isNaN(valorReal) || isNaN(valorMedido)) {
+                document.getElementById('errorMessage').classList.add('show');
+                document.getElementById('results').classList.remove('show');
+                return;
+            }
+
+            // Ocultar mensaje de error
+            document.getElementById('errorMessage').classList.remove('show');
+
+            // Calcular Error Absoluto
+            const errorAbsoluto = Math.abs(valorReal - valorMedido);
+
+            // Calcular Error Relativo
+            const errorRelativo = errorAbsoluto / Math.abs(valorReal);
+
+            // Calcular Error Porcentual
+            const errorPorcentual = errorRelativo * 100;
+
+            // Mostrar resultados
+            document.getElementById('errorAbsoluto').textContent = errorAbsoluto.toFixed(4);
+            document.getElementById('errorRelativo').textContent = errorRelativo.toFixed(6);
+            document.getElementById('errorPorcentual').textContent = errorPorcentual.toFixed(4) + '%';
+
+            // Mostrar la sección de resultados
+            document.getElementById('results').classList.add('show');
+        }
+
+        // Permitir calcular con Enter
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calcularErrores();
+            }
+        });
+    </script>
+</body>
+</html>

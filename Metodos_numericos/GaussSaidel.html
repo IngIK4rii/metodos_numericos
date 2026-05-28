@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gauss-Seidel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #070f0a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      padding: 24px;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, #00ff8818 1px, transparent 1px);
+      background-size: 36px 36px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridMove { from { background-position: 0 0; } to { background-position: 36px 36px; } }
+    .card {
+      width: 100%;
+      max-width: 600px;
+      background: #0a0f0dcc;
+      border: 1px solid #00ff8844;
+      border-radius: 8px;
+      box-shadow: 0 0 40px #00ff8822, 0 0 80px #00ff880a;
+      overflow: hidden;
+      animation: fadeIn .5s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .header {
+      background: linear-gradient(90deg, #00ff88, #00cc66);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon { font-size: 20px; }
+    .header-title { font-family: 'Orbitron', sans-serif; font-size: 12px; letter-spacing: 3px; color: #070f0a; font-weight: 700; }
+    .header-dots { margin-left: auto; display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #07100a88; }
+    .body { padding: 28px; }
+    .label { font-size: 11px; letter-spacing: 2px; color: #00ff88; margin-bottom: 14px; }
+    .label::before { content: '> '; }
+    input[type=number] {
+      background: #080f0a;
+      border: 1px solid #00ff8833;
+      color: #d0ffe8;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      padding: 9px 10px;
+      border-radius: 4px;
+      outline: none;
+      transition: border .2s, box-shadow .2s;
+      text-align: center;
+      width: 100%;
+    }
+    input[type=number]:focus { border-color: #00ff88; box-shadow: 0 0 8px #00ff8844; }
+    input[type=number]::placeholder { color: #0a2018; }
+    .size-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .size-row input { font-size: 18px; padding: 11px; }
+    .config-row { display: flex; gap: 12px; margin-bottom: 16px; }
+    .config-item { flex: 1; }
+    .config-item label { display: block; font-size: 10px; color: #1a6040; letter-spacing: 1px; margin-bottom: 6px; }
+    .fila { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .fila-label { color: #0a3020; font-size: 11px; width: 24px; flex-shrink: 0; }
+    .fila input { flex: 1; min-width: 0; font-size: 12px; padding: 8px 4px; }
+    .sep { color: #00ff8833; font-size: 18px; flex-shrink: 0; padding: 0 4px; }
+    .b-input { width: 60px !important; flex: none !important; border-color: #00ff8855 !important; color: #00ff88 !important; }
+    .btn-primary {
+      background: linear-gradient(90deg, #00ff88, #00cc66);
+      color: #070f0a;
+      border: none;
+      padding: 11px 24px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      color: #1a5030;
+      border: 1px solid #0a2818;
+      padding: 11px 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    .btn-ghost:hover { color: #00ff88; border-color: #00ff8855; }
+    .btn-row { display: flex; gap: 10px; margin-top: 22px; }
+    .btn-row .btn-primary { flex: 2; }
+    .btn-row .btn-ghost { flex: 1; }
+    .divider { border: none; border-top: 1px solid #0a2018; margin: 20px 0; }
+    .info-box {
+      background: #00ff8808;
+      border: 1px solid #00ff8822;
+      border-left: 3px solid #00ff88;
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      font-size: 11px;
+      color: #1a6040;
+      line-height: 1.7;
+    }
+    .info-box span { color: #00ff88; }
+    .log-box {
+      background: #050a07;
+      border: 1px solid #0a2018;
+      border-radius: 4px;
+      padding: 14px;
+      margin-bottom: 20px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .log-line { color: #1a4030; font-size: 11px; line-height: 2; }
+    .log-line span { color: #00cc66; }
+    .log-converge { color: #00ff88 !important; font-size: 12px !important; }
+    .badge {
+      display: inline-block;
+      background: #00ff8814;
+      border: 1px solid #00ff8833;
+      color: #00ff88;
+      font-size: 11px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      background: #050a07;
+      border: 1px solid #00ff881a;
+      border-radius: 4px;
+      margin-bottom: 7px;
+      animation: slideIn .3s ease both;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+    .result-var { color: #1a6040; font-size: 13px; }
+    .result-val { color: #00ff88; font-size: 20px; font-weight: bold; }
+    .btn-reset {
+      width: 100%;
+      margin-top: 20px;
+      background: transparent;
+      color: #00ff88;
+      border: 1px solid #00ff8844;
+      padding: 11px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .2s, box-shadow .2s;
+    }
+    .btn-reset:hover { background: #00ff8811; box-shadow: 0 0 12px #00ff8822; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #050a07; }
+    ::-webkit-scrollbar-thumb { background: #00ff8844; border-radius: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <span class="header-icon">⬢</span>
+    <span class="header-title">MÉTODO GAUSS-SEIDEL</span>
+    <div class="header-dots">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- PASO 0 -->
+    <div id="paso0">
+      <p class="label">INGRESE EL TAMAÑO DEL SISTEMA (2 – 5)</p>
+      <div class="size-row">
+        <input type="number" id="tamano" min="2" max="5" placeholder="ej: 3"/>
+        <button class="btn-primary" onclick="iniciar()">INICIAR</button>
+      </div>
+      <hr class="divider"/>
+      <p class="label">PARÁMETROS</p>
+      <div class="config-row">
+        <div class="config-item">
+          <label>ITERACIONES MÁX.</label>
+          <input type="number" id="iterMax" value="100" min="1" max="1000"/>
+        </div>
+        <div class="config-item">
+          <label>TOLERANCIA</label>
+          <input type="number" id="tolerancia" value="0.0001" step="0.00001"/>
+        </div>
+      </div>
+      <div class="info-box">
+        <span>Gauss-Seidel</span> usa los valores <span>actualizados inmediatamente</span>
+        en cada iteración. A diferencia de Jacobi, no espera al final del ciclo,
+        lo que lo hace <span>converger más rápido</span>.
+      </div>
+    </div>
+
+    <!-- PASO 1 -->
+    <div id="paso1" class="hidden">
+      <p class="label">INGRESE LA MATRIZ A Y VECTOR b</p>
+      <div id="matrizGrid"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="mostrar('paso0')">← ATRÁS</button>
+        <button class="btn-primary" onclick="resolver()">RESOLVER</button>
+      </div>
+    </div>
+
+    <!-- PASO 2 -->
+    <div id="paso2" class="hidden">
+      <p class="label">ITERACIONES</p>
+      <div class="log-box" id="logBox"></div>
+      <div id="badge" class="badge"></div>
+      <hr class="divider"/>
+      <p class="label">SOLUCIÓN</p>
+      <div id="solucionBox"></div>
+      <button class="btn-reset" onclick="reiniciar()">↺ NUEVO SISTEMA</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let n = 0;
+
+  function iniciar() {
+    n = parseInt(document.getElementById('tamano').value);
+    if (!n || n < 2 || n > 5) { alert('Ingresa un número entre 2 y 5'); return; }
+    construirMatriz();
+    mostrar('paso1');
+  }
+
+  function construirMatriz() {
+    const grid = document.getElementById('matrizGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const fila = document.createElement('div');
+      fila.className = 'fila';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'fila-label';
+      lbl.textContent = 'F' + (i+1);
+      fila.appendChild(lbl);
+
+      for (let j = 0; j < n; j++) {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.id = 'a' + i + '_' + j;
+        inp.placeholder = 'a' + (i+1) + (j+1);
+        fila.appendChild(inp);
+      }
+
+      const sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = '|';
+      fila.appendChild(sep);
+
+      const bInp = document.createElement('input');
+      bInp.type = 'number';
+      bInp.id = 'b' + i;
+      bInp.placeholder = 'b' + (i+1);
+      bInp.className = 'b-input';
+      fila.appendChild(bInp);
+
+      grid.appendChild(fila);
+    }
+  }
+
+  function resolver() {
+    const A = [];
+    const b = [];
+    for (let i = 0; i < n; i++) {
+      A.push([]);
+      for (let j = 0; j < n; j++) {
+        const v = parseFloat(document.getElementById('a' + i + '_' + j).value);
+        if (isNaN(v)) { alert('Completa la celda a' + (i+1) + (j+1)); return; }
+        A[i].push(v);
+      }
+      const bv = parseFloat(document.getElementById('b' + i).value);
+      if (isNaN(bv)) { alert('Completa b' + (i+1)); return; }
+      b.push(bv);
+    }
+
+    const iterMax    = parseInt(document.getElementById('iterMax').value) || 100;
+    const tolerancia = parseFloat(document.getElementById('tolerancia').value) || 0.0001;
+
+    // Algoritmo Gauss-Seidel
+    // Clave: x[i] se actualiza INMEDIATAMENTE, las siguientes ecuaciones
+    // de la misma iteracion ya usan el valor nuevo (diferencia con Jacobi)
+    const x = new Array(n).fill(0);
+    const log = [];
+    let iterFinal = iterMax;
+
+    for (let k = 0; k < iterMax; k++) {
+      let error = 0;
+
+      for (let i = 0; i < n; i++) {
+        let suma = 0;
+        for (let j = 0; j < n; j++) {
+          if (j !== i) suma += A[i][j] * x[j];
+        }
+        const xNuevo = (b[i] - suma) / A[i][i];
+        error += Math.abs(xNuevo - x[i]);
+        x[i] = xNuevo; // actualizacion inmediata
+      }
+
+      if (k < 30) {
+        const vals = x.map(function(v, i) {
+          return 'x' + (i+1) + '=<span>' + v.toFixed(4) + '</span>';
+        }).join('  ');
+        log.push('iter ' + String(k+1).padStart(2,'0') + ': ' + vals + '  err=<span>' + error.toFixed(6) + '</span>');
+      } else if (k === 30) {
+        log.push('<span>... (iteraciones intermedias omitidas)</span>');
+      }
+
+      if (error < tolerancia) {
+        iterFinal = k + 1;
+        log.push('<span class="log-converge">Convergio en iteracion ' + iterFinal + '</span>');
+        break;
+      }
+    }
+
+    document.getElementById('logBox').innerHTML =
+      log.map(function(l) { return '<div class="log-line">' + l + '</div>'; }).join('');
+
+    document.getElementById('badge').textContent =
+      'CONVERGENCIA EN ' + iterFinal + ' ITERACION(ES)';
+
+    document.getElementById('solucionBox').innerHTML =
+      x.map(function(val, i) {
+        return '<div class="result-row" style="animation-delay:' + (i * 0.08) + 's">' +
+               '<span class="result-var">x' + (i+1) + '</span>' +
+               '<span class="result-val">' + val.toFixed(6) + '</span>' +
+               '</div>';
+      }).join('');
+
+    mostrar('paso2');
+  }
+
+  function reiniciar() {
+    document.getElementById('tamano').value = '';
+    document.getElementById('iterMax').value = '100';
+    document.getElementById('tolerancia').value = '0.0001';
+    mostrar('paso0');
+  }
+
+  function mostrar(id) {
+    ['paso0','paso1','paso2'].forEach(function(p) {
+      document.getElementById(p).classList.toggle('hidden', p !== id);
+    });
+  }
+</script>
+</body>
+</html>

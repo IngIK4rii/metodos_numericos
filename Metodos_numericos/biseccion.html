@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método de Bisección</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #13131a;
+    --border: #1f1f2e;
+    --accent: #7c3aed;
+    --accent2: #a78bfa;
+    --green: #22d3a5;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.15), transparent),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    color: var(--accent2);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 2.5rem;
+    opacity: 0.7;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  h2 {
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field-full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  input {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    padding: 0.55rem 0.75rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+  }
+
+  .hint {
+    font-size: 0.68rem;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  button {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 2rem;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 0 20px rgba(124,58,237,0.35);
+  }
+
+  button:hover { background: #6d28d9; box-shadow: 0 0 30px rgba(124,58,237,0.5); }
+  button:active { transform: scale(0.98); }
+
+  .result-box {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--muted);
+    min-height: 2rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .result-box.show { opacity: 1; transform: translateY(0); }
+
+  .root {
+    color: var(--green);
+    font-weight: 700;
+    font-size: 1.1em;
+  }
+
+  .error-msg { color: var(--red); }
+
+  .overflow { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    opacity: 0;
+    transition: opacity 0.3s 0.1s;
+  }
+
+  table.show { opacity: 1; }
+
+  thead tr {
+    background: rgba(124,58,237,0.12);
+    border-bottom: 1px solid var(--accent);
+  }
+
+  th {
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    color: var(--accent2);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+
+  tr.highlight td {
+    background: rgba(34, 211, 165, 0.07);
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .field-full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Método de Bisección</h1>
+  <p class="subtitle">// Métodos Numéricos</p>
+
+  <div class="card">
+    <h2>// Parámetros</h2>
+    <div class="grid">
+      <div class="field field-full">
+        <label>f(x) =</label>
+        <input type="text" id="fx" value="x^3 - x + 4" placeholder="ej: x^3 - x - 2">
+        <span class="hint">Usa: x^2, Math.sin(x), Math.log(x), etc.</span>
+      </div>
+      <div class="field">
+        <label>a (límite inferior)</label>
+        <input type="number" id="a" value="-2" step="any">
+      </div>
+      <div class="field">
+        <label>b (límite superior)</label>
+        <input type="number" id="b" value="-1" step="any">
+      </div>
+      <div class="field">
+        <label>Tolerancia</label>
+        <input type="number" id="tol" value="0.0001" step="any">
+      </div>
+      <div class="field">
+        <label>Máximo de iteraciones</label>
+        <input type="number" id="maxIter" value="100" min="1">
+      </div>
+    </div>
+  </div>
+
+  <button onclick="ejecutar()">Ejecutar Bisección</button>
+
+  <div class="card" style="margin-top:1.5rem">
+    <h2>// Resultado</h2>
+    <div class="result-box" id="resultBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>// Tabla de Iteraciones</h2>
+    <div class="overflow">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>It.</th><th>a</th><th>b</th><th>c</th><th>f(c)</th><th>Error</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function evalF(expr, x) {
+  const safe = expr
+    .replace(/\^/g, '**')
+    .replace(/([0-9])\s*x/gi, '$1*x')
+    .replace(/x\s*\*\*\s*([0-9]+)/gi, 'x**$1')
+    .replace(/x([0-9]+)/gi, (match, n, offset, str) => {
+      const before = str.slice(0, offset);
+      if (/\*\*\s*$/.test(before)) return match;
+      return 'x*' + n;
+    });
+  return Function('x', '"use strict"; return (' + safe + ')')(x);
+}
+
+function fmt(n) {
+  return typeof n === 'number' ? n.toFixed(8) : n;
+}
+
+function ejecutar() {
+  const expr = document.getElementById('fx').value.trim();
+  let a = parseFloat(document.getElementById('a').value);
+  let b = parseFloat(document.getElementById('b').value);
+  const tol = parseFloat(document.getElementById('tol').value);
+  const maxIter = parseInt(document.getElementById('maxIter').value);
+
+  const resultBox = document.getElementById('resultBox');
+  const tablaBody = document.getElementById('tablaBody');
+  const tabla = document.getElementById('tabla');
+  tablaBody.innerHTML = '';
+  resultBox.className = 'result-box show';
+  tabla.className = 'show';
+
+  let fa, fb;
+  try { fa = evalF(expr, a); fb = evalF(expr, b); }
+  catch(e) {
+    resultBox.innerHTML = `<span class="error-msg">⚠ Error en la función: ${e.message}</span>`;
+    tabla.className = '';
+    return;
+  }
+
+  if (fa * fb >= 0) {
+    resultBox.innerHTML = `<span class="error-msg">⚠ No existe raíz en el intervalo [${a}, ${b}]<br>f(a) = ${fa.toFixed(6)}, f(b) = ${fb.toFixed(6)}<br>Deben tener signos opuestos.</span>`;
+    tabla.className = '';
+    return;
+  }
+
+  let iter = 0;
+  let c, fc, error, lastRow;
+
+  while (iter < maxIter) {
+    c = (a + b) / 2;
+    error = Math.abs(b - a) / 2;
+    try { fc = evalF(expr, c); } catch(e) { break; }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${iter + 1}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${fmt(c)}</td><td>${fmt(fc)}</td><td>${fmt(error)}</td>`;
+    lastRow = tr;
+    tablaBody.appendChild(tr);
+
+    if (fc === 0 || error < tol) {
+      tr.className = 'highlight';
+      resultBox.innerHTML = `✔ Raíz aproximada: <span class="root">${c.toFixed(8)}</span><br>f(c) = ${fc.toExponential(4)}<br>Error = ${error.toExponential(4)}<br>Iteraciones: ${iter + 1}`;
+      return;
+    }
+
+    if (evalF(expr, a) * fc < 0) b = c;
+    else a = c;
+
+    iter++;
+  }
+
+  if (lastRow) lastRow.className = 'highlight';
+  resultBox.innerHTML = `⚠ Se alcanzó el máximo de iteraciones (${maxIter})<br>Mejor aproximación: <span class="root">${c ? c.toFixed(8) : 'N/A'}</span><br>Error final = ${error ? error.toExponential(4) : 'N/A'}`;
+}
+</script>
+</body>
+</html>

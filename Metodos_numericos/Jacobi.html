@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Método de Jacobi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #07080f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      padding: 24px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, #a855f718 1px, transparent 1px);
+      background-size: 36px 36px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridMove {
+      from { background-position: 0 0; }
+      to   { background-position: 36px 36px; }
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      background: #0d0e1ccc;
+      border: 1px solid #a855f744;
+      border-radius: 8px;
+      box-shadow: 0 0 40px #a855f722, 0 0 80px #a855f70a;
+      overflow: hidden;
+      animation: fadeIn .5s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    .header {
+      background: linear-gradient(90deg, #a855f7, #7c3aed);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon { font-size: 20px; }
+    .header-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #fff;
+    }
+    .header-dots { margin-left: auto; display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #ffffff33; }
+
+    .body { padding: 28px; }
+
+    .label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #a855f7;
+      margin-bottom: 14px;
+    }
+    .label::before { content: '> '; }
+
+    input[type=number] {
+      background: #0a0b18;
+      border: 1px solid #a855f733;
+      color: #e8e0ff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      padding: 9px 10px;
+      border-radius: 4px;
+      outline: none;
+      transition: border .2s, box-shadow .2s;
+      text-align: center;
+      width: 100%;
+    }
+    input[type=number]:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 8px #a855f744;
+    }
+    input[type=number]::placeholder { color: #2a1a40; }
+
+    .size-row { display: flex; gap: 10px; }
+    .size-row input { font-size: 18px; padding: 11px; }
+
+    .config-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .config-item { flex: 1; }
+    .config-item label {
+      display: block;
+      font-size: 10px;
+      color: #6a4a90;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .fila {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .fila-label { color: #3a2050; font-size: 11px; width: 24px; flex-shrink: 0; }
+    .fila input { flex: 1; min-width: 0; font-size: 12px; padding: 8px 4px; }
+    .sep { color: #a855f733; font-size: 18px; flex-shrink: 0; padding: 0 4px; }
+    .b-input { width: 60px !important; flex: none !important; border-color: #a855f755 !important; color: #a855f7 !important; }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #a855f7, #7c3aed);
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      font-weight: 700;
+    }
+    .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: #4a3060;
+      border: 1px solid #2a1a40;
+      padding: 11px 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    .btn-ghost:hover { color: #a855f7; border-color: #a855f755; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 22px; }
+    .btn-row .btn-primary { flex: 2; }
+    .btn-row .btn-ghost   { flex: 1; }
+
+    .divider { border: none; border-top: 1px solid #1a1a2e; margin: 20px 0; }
+
+    /* log */
+    .log-box {
+      background: #07080f;
+      border: 1px solid #1a1a30;
+      border-radius: 4px;
+      padding: 14px;
+      margin-bottom: 20px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .log-line { color: #3a2a50; font-size: 11px; line-height: 1.9; }
+    .log-line span { color: #a855f7; }
+    .log-converge { color: #22c55e !important; }
+
+    /* badge iteraciones */
+    .badge {
+      display: inline-block;
+      background: #a855f722;
+      border: 1px solid #a855f744;
+      color: #a855f7;
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+
+    /* resultado */
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      background: #07080f;
+      border: 1px solid #a855f71a;
+      border-radius: 4px;
+      margin-bottom: 7px;
+      animation: slideIn .3s ease both;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+    .result-var { color: #6a4a90; font-size: 13px; }
+    .result-val { color: #a855f7; font-size: 20px; font-weight: bold; }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 20px;
+      background: transparent;
+      color: #a855f7;
+      border: 1px solid #a855f744;
+      padding: 11px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .2s, box-shadow .2s;
+    }
+    .btn-reset:hover { background: #a855f711; box-shadow: 0 0 12px #a855f722; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #07080f; }
+    ::-webkit-scrollbar-thumb { background: #a855f744; border-radius: 4px; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <span class="header-icon">◈</span>
+    <span class="header-title">MÉTODO DE JACOBI</span>
+    <div class="header-dots">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- PASO 0: tamaño y config -->
+    <div id="paso0">
+      <p class="label">INGRESE EL TAMAÑO DEL SISTEMA (2 – 5)</p>
+      <div class="size-row" style="margin-bottom:20px">
+        <input type="number" id="tamano" min="2" max="5" placeholder="ej: 3"/>
+        <button class="btn-primary" onclick="iniciar()">INICIAR</button>
+      </div>
+
+      <hr class="divider"/>
+      <p class="label">PARÁMETROS OPCIONALES</p>
+      <div class="config-row">
+        <div class="config-item">
+          <label>ITERACIONES MÁX.</label>
+          <input type="number" id="iterMax" value="100" min="1" max="1000"/>
+        </div>
+        <div class="config-item">
+          <label>TOLERANCIA</label>
+          <input type="number" id="tolerancia" value="0.0001" step="0.0001"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 1: matriz -->
+    <div id="paso1" class="hidden">
+      <p class="label">INGRESE LA MATRIZ A Y VECTOR b</p>
+      <div id="matrizGrid"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="mostrar('paso0')">← ATRÁS</button>
+        <button class="btn-primary" onclick="resolver()">RESOLVER</button>
+      </div>
+    </div>
+
+    <!-- PASO 2: resultados -->
+    <div id="paso2" class="hidden">
+      <p class="label">ITERACIONES</p>
+      <div class="log-box" id="logBox"></div>
+      <div id="badge" class="badge"></div>
+      <hr class="divider"/>
+      <p class="label">SOLUCIÓN</p>
+      <div id="solucionBox"></div>
+      <button class="btn-reset" onclick="reiniciar()">↺ NUEVO SISTEMA</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let n = 0;
+
+  function iniciar() {
+    n = parseInt(document.getElementById('tamano').value);
+    if (!n || n < 2 || n > 5) { alert('Ingresa un número entre 2 y 5'); return; }
+    construirMatriz();
+    mostrar('paso1');
+  }
+
+  function construirMatriz() {
+    const grid = document.getElementById('matrizGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const fila = document.createElement('div');
+      fila.className = 'fila';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'fila-label';
+      lbl.textContent = `F${i+1}`;
+      fila.appendChild(lbl);
+
+      for (let j = 0; j < n; j++) {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.id = `a${i}_${j}`;
+        inp.placeholder = `a${i+1}${j+1}`;
+        fila.appendChild(inp);
+      }
+
+      const sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = '|';
+      fila.appendChild(sep);
+
+      const bInp = document.createElement('input');
+      bInp.type = 'number';
+      bInp.id = `b${i}`;
+      bInp.placeholder = `b${i+1}`;
+      bInp.className = 'b-input';
+      fila.appendChild(bInp);
+
+      grid.appendChild(fila);
+    }
+  }
+
+  function resolver() {
+    // Leer valores
+    const A = [];
+    const b = [];
+    for (let i = 0; i < n; i++) {
+      A.push([]);
+      for (let j = 0; j < n; j++) {
+        const v = parseFloat(document.getElementById(`a${i}_${j}`).value);
+        if (isNaN(v)) { alert(`Completa la celda a${i+1}${j+1}`); return; }
+        A[i].push(v);
+      }
+      const bv = parseFloat(document.getElementById(`b${i}`).value);
+      if (isNaN(bv)) { alert(`Completa b${i+1}`); return; }
+      b.push(bv);
+    }
+
+    const iterMax   = parseInt(document.getElementById('iterMax').value)   || 100;
+    const tolerancia = parseFloat(document.getElementById('tolerancia').value) || 0.0001;
+
+    // Algoritmo Jacobi (igual que tu código Java)
+    let x      = new Array(n).fill(0);
+    let xNuevo = new Array(n).fill(0);
+    const log  = [];
+    let iterFinal = iterMax;
+
+    for (let k = 0; k < iterMax; k++) {
+      for (let i = 0; i < n; i++) {
+        let suma = 0;
+        for (let j = 0; j < n; j++) {
+          if (j !== i) suma += A[i][j] * x[j];
+        }
+        xNuevo[i] = (b[i] - suma) / A[i][i];
+      }
+
+      let error = 0;
+      for (let i = 0; i < n; i++) {
+        error += Math.abs(xNuevo[i] - x[i]);
+        x[i] = xNuevo[i];
+      }
+
+      // Log cada iteración (máx 30 para no saturar)
+      if (k < 30) {
+        const vals = x.map((v, i) => `x${i+1}=<span>${v.toFixed(4)}</span>`).join('  ');
+        log.push(`iter ${String(k+1).padStart(2,'0')}: ${vals}  err=<span>${error.toFixed(6)}</span>`);
+      } else if (k === 30) {
+        log.push(`<span>... (mostrando últimas iteraciones)</span>`);
+      }
+
+      if (error < tolerancia) {
+        iterFinal = k + 1;
+        log.push(`<span class="log-converge">✔ Convergió en iteración ${iterFinal}</span>`);
+        break;
+      }
+    }
+
+    // Mostrar log
+    document.getElementById('logBox').innerHTML =
+      log.map(l => `<div class="log-line">${l}</div>`).join('');
+
+    // Badge
+    document.getElementById('badge').textContent =
+      `CONVERGENCIA EN ${iterFinal} ITERACIÓN(ES)`;
+
+    // Solución
+    document.getElementById('solucionBox').innerHTML =
+      x.map((val, i) => `
+        <div class="result-row" style="animation-delay:${i*0.08}s">
+          <span class="result-var">x${i+1}</span>
+          <span class="result-val">${val.toFixed(6)}</span>
+        </div>
+      `).join('');
+
+    mostrar('paso2');
+  }
+
+  function reiniciar() {
+    document.getElementById('tamano').value = '';
+    document.getElementById('iterMax').value = '100';
+    document.getElementById('tolerancia').value = '0.0001';
+    mostrar('paso0');
+  }
+
+  function mostrar(id) {
+    ['paso0','paso1','paso2'].forEach(p => {
+      document.getElementById(p).classList.toggle('hidden', p !== id);
+    });
+  }
+</script>
+</body>
+</html>

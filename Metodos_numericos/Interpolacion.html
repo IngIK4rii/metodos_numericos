@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interpolación de Lagrange - Métodos Numéricos</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #0f172a;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        p.description {
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #334155;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 6px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+        }
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .control-group {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 5px;
+        }
+
+        canvas {
+            width: 100%;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Programa de Interpolación de Lagrange</h1>
+    <p class="description">Introduce tus puntos conocidos $(x, y)$ y el valor de $x$ que deseas evaluar para calcular de forma aproximada su valor en $y$.</p>
+
+    <div class="grid-layout">
+        <!-- Panel de Control e Inputs -->
+        <div class="card">
+            <h2>Datos de Entrada</h2>
+            <table id="pointsTable">
+                <thead>
+                    <tr>
+                        <th>Punto</th>
+                        <th>X</th>
+                        <th>Y</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Puntos iniciales por defecto -->
+                    <tr>
+                        <td>1</td>
+                        <td><input type="number" class="coord-x" value="1" step="any"></td>
+                        <td><input type="number" class="coord-y" value="2" step="any"></td>
+                        <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><input type="number" class="coord-x" value="2" step="any"></td>
+                        <td><input type="number" class="coord-y" value="3" step="any"></td>
+                        <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><input type="number" class="coord-x" value="4" step="any"></td>
+                        <td><input type="number" class="coord-y" value="5" step="any"></td>
+                        <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button class="btn btn-secondary" onclick="addRow()">+ Añadir Punto</button>
+
+            <div class="control-group">
+                <label for="evalX"><strong>Valor de X a interpolar:</strong></label>
+                <input type="number" id="evalX" value="3" step="any" style="width: 100px;">
+            </div>
+
+            <button class="btn" style="width: 100%; margin-top: 20px; padding: 12px;" onclick="calculateLagrange()">Calcular e Interpolar</button>
+
+            <div class="result-box" id="resultBox" style="display: none;">
+                <div class="result-title">Resultado de la Interpolación:</div>
+                <div id="resultText"></div>
+            </div>
+        </div>
+
+        <!-- Panel de la Gráfica Visual -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+            <h2>Gráfica del Políunomio</h2>
+            <canvas id="graphCanvas" width="400" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Añadir una nueva fila de puntos a la tabla
+    function addRow() {
+        const table = document.getElementById("pointsTable").getElementsByTagName('tbody')[0];
+        const rowCount = table.rows.length;
+        const row = table.insertRow(rowCount);
+        
+        row.innerHTML = `
+            <td>${rowCount + 1}</td>
+            <td><input type="number" class="coord-x" value="${rowCount + 2}" step="any"></td>
+            <td><input type="number" class="coord-y" value="${rowCount + 3}" step="any"></td>
+            <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+        `;
+        updateRowNumbers();
+    }
+
+    // Eliminar una fila de la tabla
+    function deleteRow(btn) {
+        const row = btn.parentNode.parentNode;
+        const table = row.parentNode;
+        if(table.rows.length > 2) {
+            row.parentNode.removeChild(row);
+            updateRowNumbers();
+        } else {
+            alert("Necesitas al menos 2 puntos para realizar la interpolación.");
+        }
+    }
+
+    // Reordenar los números identificadores de las filas
+    function updateRowNumbers() {
+        const rows = document.getElementById("pointsTable").getElementsByTagName('tbody')[0].rows;
+        for (let i = 0; i < rows.length; i++) {
+            rows[i].cells[0].innerText = i + 1;
+        }
+    }
+
+    // Obtener los datos numéricos de la interfaz
+    function getPoints() {
+        const rows = document.getElementById("pointsTable").getElementsByTagName('tbody')[0].rows;
+        const points = [];
+        for (let i = 0; i < rows.length; i++) {
+            const x = parseFloat(rows[i].querySelector('.coord-x').value);
+            const y = parseFloat(rows[i].querySelector('.coord-y').value);
+            if (!isNaN(x) && !isNaN(y)) {
+                points.push({x, y});
+            }
+        }
+        return points.sort((a, b) => a.x - b.x); // Ordenar por X para la gráfica
+    }
+
+    // Algoritmo matemático principal de Lagrange
+    function lagrangeInterpolation(points, targetX) {
+        let totalSum = 0;
+        const n = points.length;
+
+        for (let i = 0; i < n; i++) {
+            let term = points[i].y;
+            for (let j = 0; j < n; j++) {
+                if (j !== i) {
+                    term = term * (targetX - points[j].x) / (points[i].x - points[j].x);
+                }
+            }
+            totalSum += term;
+        }
+        return totalSum;
+    }
+
+    // Función para renderizar y calcular todo
+    function calculateLagrange() {
+        const points = getPoints();
+        const targetX = parseFloat(document.getElementById("evalX").value);
+
+        if (points.length < 2) {
+            alert("Por favor ingresa puntos válidos.");
+            return;
+        }
+        if (isNaN(targetX)) {
+            alert("Ingresa un valor válido de X a evaluar.");
+            return;
+        }
+
+        // Ejecutar cálculo
+        const resultY = lagrangeInterpolation(points, targetX);
+
+        // Mostrar resultados en texto
+        document.getElementById("resultBox").style.display = "block";
+        document.getElementById("resultText").innerHTML = `Para un valor de <strong>X = ${targetX}</strong>,<br>el valor interpolado aproximado es <strong>Y = ${resultY.toFixed(4)}</strong>`;
+
+        // Dibujar en el Canvas
+        drawGraph(points, targetX, resultY);
+    }
+
+    // Lógica de renderizado del plano cartesiano y curvas
+    function drawGraph(points, targetX, targetY) {
+        const canvas = document.getElementById("graphCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Encontrar márgenes de los datos para escalar el lienzo
+        const allX = [...points.map(p => p.x), targetX];
+        const allY = [...points.map(p => p.y), targetY];
+        const minX = Math.min(...allX) - 1;
+        const maxX = Math.max(...allX) + 1;
+        const minY = Math.min(...allY) - 1;
+        const maxY = Math.max(...allY) + 1;
+
+        // Función de mapeo matemático a píxeles en pantalla
+        const mapX = (x) => ((x - minX) / (maxX - minX)) * (canvas.width - 40) + 20;
+        const mapY = (y) => canvas.height - (((y - minY) / (maxY - minY)) * (canvas.height - 40) + 20);
+
+        // Dibujar ejes coordenados tenues si cruzan el rango
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        if (minX < 0 && maxX > 0) {
+            ctx.beginPath(); ctx.moveTo(mapX(0), 0); ctx.lineTo(mapX(0), canvas.height); ctx.stroke();
+        }
+        if (minY < 0 && maxY > 0) {
+            ctx.beginPath(); ctx.moveTo(0, mapY(0)); ctx.lineTo(canvas.width, mapY(0)); ctx.stroke();
+        }
+
+        // Dibujar la curva del polinomio continuo
+        ctx.beginPath();
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2;
+        let first = true;
+        
+        // Muestrear 100 puntos en pantalla para pintar la curva suavemente
+        for (let px = minX; px <= maxX; px += (maxX - minX) / 100) {
+            const py = lagrangeInterpolation(points, px);
+            if (first) {
+                ctx.moveTo(mapX(px), mapY(py));
+                first = false;
+            } else {
+                ctx.lineTo(mapX(px), mapY(py));
+            }
+        }
+        ctx.stroke();
+
+        // Dibujar los puntos base/originales (Círculos azules)
+        points.forEach(p => {
+            ctx.fillStyle = "#1d4ed8";
+            ctx.beginPath();
+            ctx.arc(mapX(p.x), mapY(p.y), 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Dibujar el punto interpolado de prueba (Círculo rojo)
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(mapX(targetX), mapY(targetY), 6, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Inicializar el cálculo al cargar por primera vez
+    window.onload = calculateLagrange;
+</script>
+
+</body>
+</html>

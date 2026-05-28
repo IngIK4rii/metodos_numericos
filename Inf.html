@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métodos Numéricos — Sistemas de Ecuaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --surface: #111527;
+    --surface2: #161b30;
+    --border: #1e2540;
+    --accent1: #5af7c8;
+    --accent2: #7b6fef;
+    --accent3: #f7a25a;
+    --accent4: #f75a8f;
+    --text: #e8ecf4;
+    --muted: #7a85a3;
+    --card-glow1: rgba(90,247,200,0.07);
+    --card-glow2: rgba(123,111,239,0.07);
+    --card-glow3: rgba(247,162,90,0.07);
+    --card-glow4: rgba(247,90,143,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(90,247,200,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,247,200,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 80px 40px 60px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(90,247,200,0.04) 0%, transparent 100%);
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    border: 1px solid var(--accent1);
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.25s forwards;
+  }
+
+  h1 span.hl1 { color: var(--accent1); }
+  h1 span.hl2 { color: var(--accent2); }
+
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 580px;
+    margin: 0 auto;
+    font-weight: 400;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.4s forwards;
+  }
+
+  /* ─── NAV PILLS ─── */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 28px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    color: var(--muted);
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--text); border-color: var(--accent1); background: var(--card-glow1); }
+
+  /* ─── MAIN ─── */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+
+  /* ─── SECTION LABEL ─── */
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+  }
+  .section-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── METHOD CARD ─── */
+  .method-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 48px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp 0.55s ease forwards;
+  }
+  .method-card:hover { transform: translateY(-3px); }
+
+  .method-card:nth-child(1) { animation-delay: 0.1s; --glow: var(--card-glow1); --col: var(--accent1); }
+  .method-card:nth-child(2) { animation-delay: 0.2s; --glow: var(--card-glow2); --col: var(--accent2); }
+  .method-card:nth-child(3) { animation-delay: 0.3s; --glow: var(--card-glow3); --col: var(--accent3); }
+  .method-card:nth-child(4) { animation-delay: 0.4s; --glow: var(--card-glow4); --col: var(--accent4); }
+
+  .method-card:hover { box-shadow: 0 8px 40px var(--glow, rgba(90,247,200,0.08)); }
+
+  .card-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 20px;
+    padding: 28px 32px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--col);
+    background: color-mix(in srgb, var(--col) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--col) 30%, transparent);
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 2px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .card-title-block h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .card-title-block p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .card-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--col);
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, var(--col) 30%, transparent);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .card-body {
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 720px) {
+    .card-body { grid-template-columns: 1fr; }
+    .card-header { grid-template-columns: auto 1fr; }
+    .card-type { display: none; }
+  }
+
+  /* ─── DESCRIPTION ─── */
+  .card-desc {
+    font-size: 0.96rem;
+    line-height: 1.75;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .card-desc strong { color: var(--text); font-weight: 600; }
+
+  /* ─── FEATURES TABLE ─── */
+  .features-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--col);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .features-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .features-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .features-list li::before {
+    content: '▸';
+    color: var(--col);
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 0.8rem;
+  }
+
+  /* ─── PROPERTIES TABLE ─── */
+  .props-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .props-table tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .props-table tr:last-child { border-bottom: none; }
+
+  .props-table td {
+    padding: 9px 0;
+    font-size: 0.87rem;
+    vertical-align: top;
+  }
+
+  .props-table td:first-child {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 42%;
+    padding-right: 12px;
+    letter-spacing: 0.3px;
+  }
+
+  .props-table td:last-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .tag-yes {
+    background: rgba(90,247,200,0.12);
+    color: #5af7c8;
+    padding: 1px 8px;
+    border-radius: 2px;
+    font-size: 0.8rem;
+    font-family: 'DM Mono', monospace;
+  }
+  .tag-no {
+    background: rgba(247,90,143,0.12);
+    color: #f75a8f;
+    padding: 1px 8px;
+    border-radius: 2px;
+    font-size: 0.8rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── ALGO BLOCK ─── */
+  .algo-block {
+    grid-column: 1 / -1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px 24px;
+    border-left: 3px solid var(--col);
+  }
+
+  .algo-block .features-label { margin-bottom: 12px; }
+
+  .algo-steps {
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .algo-steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .algo-steps li::before {
+    content: counter(step, decimal-leading-zero);
+    color: var(--col);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-top: 1px;
+  }
+
+  /* ─── COMPARISON TABLE ─── */
+  .comparison-section {
+    margin-top: 20px;
+  }
+
+  .comparison-section h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .comparison-section p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .comp-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+  }
+
+  .comp-table th {
+    background: var(--surface2);
+    padding: 14px 18px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .comp-table th:first-child { color: var(--text); }
+
+  .comp-table td {
+    padding: 13px 18px;
+    font-size: 0.87rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .comp-table tr:last-child td { border-bottom: none; }
+
+  .comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .comp-table td:first-child {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  footer span { color: var(--accent1); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Métodos Numéricos · Álgebra Lineal</div>
+  <h1>Sistemas de <span class="hl1">Ecuaciones</span><br>Métodos de <span class="hl2">Solución</span></h1>
+  <p class="subtitle">Guía comparativa de los cuatro métodos fundamentales para resolver sistemas de ecuaciones lineales: características, algoritmos y aplicaciones.</p>
+</header>
+
+<nav>
+  <a href="#gauss-elim">01 · Eliminación Gaussiana</a>
+  <a href="#gauss-jordan">02 · Gauss-Jordan</a>
+  <a href="#gauss-seidel">03 · Gauss-Seidel</a>
+  <a href="#jacobi">04 · Jacobi</a>
+  <a href="#comparacion">Comparación</a>
+</nav>
+
+<main>
+
+  <div class="section-tag">// métodos directos e iterativos</div>
+
+  <!-- ══════════════════════════════════════════════════
+       01 · ELIMINACIÓN GAUSSIANA
+  ══════════════════════════════════════════════════ -->
+  <div class="method-card" id="gauss-elim">
+    <div class="card-header">
+      <div class="card-number">01</div>
+      <div class="card-title-block">
+        <h2>Eliminación Gaussiana</h2>
+        <p>Método directo · Reducción por filas</p>
+      </div>
+      <div class="card-type">Directo</div>
+    </div>
+
+    <div class="card-body">
+      <!-- Descripción -->
+      <div>
+        <p class="card-desc">
+          La <strong>Eliminación Gaussiana</strong> transforma un sistema de ecuaciones lineales Ax = b en un sistema equivalente de forma triangular superior mediante operaciones elementales de fila. Una vez obtenida la forma triangular, la solución se obtiene por <strong>sustitución regresiva</strong>.
+        </p>
+        <p class="card-desc">
+          Es uno de los algoritmos más antiguos y fundamentales del álgebra lineal numérica, introducido formalmente por Carl Friedrich Gauss. Su importancia radica en que sirve de base para muchos otros métodos.
+        </p>
+
+        <span class="features-label">// características principales</span>
+        <ul class="features-list">
+          <li>Convierte la matriz aumentada [A|b] en forma triangular superior</li>
+          <li>Usa pivoteo parcial o total para mejorar la estabilidad numérica</li>
+          <li>La solución final se obtiene mediante sustitución hacia atrás</li>
+          <li>Puede calcular el determinante como subproducto del proceso</li>
+          <li>Permite calcular la inversa de la matriz extendiendo [A|I]</li>
+          <li>Sensible a errores de redondeo sin pivoteo adecuado</li>
+        </ul>
+      </div>
+
+      <!-- Tabla de propiedades -->
+      <div>
+        <span class="features-label">// propiedades técnicas</span>
+        <table class="props-table">
+          <tr><td>Clasificación</td><td>Método directo</td></tr>
+          <tr><td>Complejidad</td><td>O(n³)</td></tr>
+          <tr><td>Memoria</td><td>O(n²)</td></tr>
+          <tr><td>Convergencia</td><td>—</td></tr>
+          <tr><td>Iterativo</td><td><span class="tag-no">No</span></td></tr>
+          <tr><td>Pivoteo</td><td><span class="tag-yes">Recomendado</span></td></tr>
+          <tr><td>Resultado exacto</td><td><span class="tag-yes">Sí (aritmética exacta)</span></td></tr>
+          <tr><td>Matrices dispersas</td><td><span class="tag-no">Poco eficiente</span></td></tr>
+          <tr><td>Aplicación típica</td><td>Sistemas densos medianos</td></tr>
+        </table>
+      </div>
+
+      <!-- Algoritmo -->
+      <div class="algo-block">
+        <span class="features-label">// algoritmo paso a paso</span>
+        <ol class="algo-steps">
+          <li>Construir la matriz aumentada [A | b] de tamaño n × (n+1)</li>
+          <li>Para cada columna k = 1 a n: seleccionar el pivote (aplicar pivoteo parcial si se desea)</li>
+          <li>Dividir la fila del pivote entre el elemento pivote</li>
+          <li>Eliminar el coeficiente de la columna k en todas las filas inferiores usando combinaciones lineales</li>
+          <li>Repetir hasta obtener la forma triangular superior</li>
+          <li>Aplicar sustitución regresiva: xₙ = bₙ/aₙₙ, luego despejar xₙ₋₁, …, x₁</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       02 · GAUSS-JORDAN
+  ══════════════════════════════════════════════════ -->
+  <div class="method-card" id="gauss-jordan">
+    <div class="card-header">
+      <div class="card-number">02</div>
+      <div class="card-title-block">
+        <h2>Método de Gauss-Jordan</h2>
+        <p>Método directo · Reducción a forma escalonada reducida</p>
+      </div>
+      <div class="card-type">Directo</div>
+    </div>
+
+    <div class="card-body">
+      <div>
+        <p class="card-desc">
+          El <strong>método de Gauss-Jordan</strong> es una extensión de la eliminación gaussiana que continúa el proceso de reducción hasta obtener la <strong>forma escalonada reducida por filas (RREF)</strong>. La solución se lee directamente de la última columna sin necesidad de sustitución regresiva.
+        </p>
+        <p class="card-desc">
+          Es especialmente útil para calcular la <strong>matriz inversa</strong>: al aplicar el método sobre [A | I], se obtiene [I | A⁻¹]. También determina la consistencia de un sistema y su rango.
+        </p>
+
+        <span class="features-label">// características principales</span>
+        <ul class="features-list">
+          <li>Reduce la matriz a la forma identidad (RREF) en lugar de triangular superior</li>
+          <li>Elimina coeficientes tanto hacia abajo como hacia arriba (eliminación completa)</li>
+          <li>La solución se lee directamente, sin sustitución regresiva</li>
+          <li>Método estándar para calcular matrices inversas</li>
+          <li>Permite identificar sistemas inconsistentes y dependientes</li>
+          <li>Mayor costo computacional que la eliminación gaussiana estándar (~50% más operaciones)</li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="features-label">// propiedades técnicas</span>
+        <table class="props-table">
+          <tr><td>Clasificación</td><td>Método directo</td></tr>
+          <tr><td>Complejidad</td><td>O(n³)</td></tr>
+          <tr><td>Memoria</td><td>O(n²)</td></tr>
+          <tr><td>Convergencia</td><td>—</td></tr>
+          <tr><td>Iterativo</td><td><span class="tag-no">No</span></td></tr>
+          <tr><td>Pivoteo</td><td><span class="tag-yes">Recomendado</span></td></tr>
+          <tr><td>Sustitución regresiva</td><td><span class="tag-no">No necesaria</span></td></tr>
+          <tr><td>Calcula inversa</td><td><span class="tag-yes">Sí, directamente</span></td></tr>
+          <tr><td>Resultado exacto</td><td><span class="tag-yes">Sí (aritmética exacta)</span></td></tr>
+        </table>
+      </div>
+
+      <div class="algo-block">
+        <span class="features-label">// algoritmo paso a paso</span>
+        <ol class="algo-steps">
+          <li>Construir la matriz aumentada [A | b] (o [A | I] para inversas)</li>
+          <li>Para cada columna k = 1 a n: seleccionar y normalizar el pivote (dividir la fila para que el pivote sea 1)</li>
+          <li>Eliminar el coeficiente de la columna k en TODAS las demás filas (arriba y abajo)</li>
+          <li>Repetir hasta obtener la forma identidad en la parte izquierda</li>
+          <li>Leer la solución directamente de la columna derecha: xᵢ = valor en la posición (i, n+1)</li>
+          <li>Si se detecta fila de ceros con término independiente ≠ 0 → sistema inconsistente</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       03 · GAUSS-SEIDEL
+  ══════════════════════════════════════════════════ -->
+  <div class="method-card" id="gauss-seidel">
+    <div class="card-header">
+      <div class="card-number">03</div>
+      <div class="card-title-block">
+        <h2>Método de Gauss-Seidel</h2>
+        <p>Método iterativo · Actualización inmediata de valores</p>
+      </div>
+      <div class="card-type">Iterativo</div>
+    </div>
+
+    <div class="card-body">
+      <div>
+        <p class="card-desc">
+          El <strong>método de Gauss-Seidel</strong> es un método iterativo que mejora una aproximación inicial del vector solución actualizando cada variable <strong>inmediatamente</strong> con los valores más recientes disponibles. Esto lo diferencia de Jacobi y generalmente lo hace más rápido en converger.
+        </p>
+        <p class="card-desc">
+          Converge garantizadamente cuando la matriz es <strong>diagonalmente dominante</strong> o <strong>definida positiva</strong>. Es ampliamente usado en ingeniería para sistemas grandes y dispersos donde los métodos directos son costosos.
+        </p>
+
+        <span class="features-label">// características principales</span>
+        <ul class="features-list">
+          <li>Utiliza los valores actualizados más recientes en cada iteración</li>
+          <li>Generalmente converge más rápido que el método de Jacobi</li>
+          <li>Requiere condición de diagonal dominante para garantizar convergencia</li>
+          <li>Muy eficiente para sistemas grandes y dispersos</li>
+          <li>Permite controlar la precisión mediante criterio de parada (tolerancia ε)</li>
+          <li>Puede divergir si la matriz no cumple las condiciones de convergencia</li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="features-label">// propiedades técnicas</span>
+        <table class="props-table">
+          <tr><td>Clasificación</td><td>Método iterativo</td></tr>
+          <tr><td>Complejidad por iter.</td><td>O(n²)</td></tr>
+          <tr><td>Memoria</td><td>O(n)</td></tr>
+          <tr><td>Convergencia</td><td>Condicional</td></tr>
+          <tr><td>Iterativo</td><td><span class="tag-yes">Sí</span></td></tr>
+          <tr><td>Actualización</td><td>Inmediata (in-place)</td></tr>
+          <tr><td>Velocidad vs Jacobi</td><td><span class="tag-yes">Generalmente más rápido</span></td></tr>
+          <tr><td>Matrices dispersas</td><td><span class="tag-yes">Muy eficiente</span></td></tr>
+          <tr><td>Criterio convergencia</td><td>Diagonal dominante / def. positiva</td></tr>
+        </table>
+      </div>
+
+      <div class="algo-block">
+        <span class="features-label">// algoritmo paso a paso</span>
+        <ol class="algo-steps">
+          <li>Reordenar el sistema para que la diagonal tenga los coeficientes más grandes (diagonal dominante)</li>
+          <li>Despejar cada variable: xᵢ = (bᵢ − Σⱼ≠ᵢ aᵢⱼ·xⱼ) / aᵢᵢ</li>
+          <li>Elegir un vector inicial x⁽⁰⁾ (usualmente el vector nulo)</li>
+          <li>En cada iteración, actualizar x₁ usando los valores más recientes de x₂, …, xₙ</li>
+          <li>Actualizar x₂ usando el x₁ ya actualizado y los demás valores anteriores, etc.</li>
+          <li>Verificar convergencia: si ||x⁽ᵏ⁺¹⁾ − x⁽ᵏ⁾|| / ||x⁽ᵏ⁺¹⁾|| &lt; ε → terminar</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       04 · JACOBI
+  ══════════════════════════════════════════════════ -->
+  <div class="method-card" id="jacobi">
+    <div class="card-header">
+      <div class="card-number">04</div>
+      <div class="card-title-block">
+        <h2>Método de Jacobi</h2>
+        <p>Método iterativo · Actualización simultánea de variables</p>
+      </div>
+      <div class="card-type">Iterativo</div>
+    </div>
+
+    <div class="card-body">
+      <div>
+        <p class="card-desc">
+          El <strong>método de Jacobi</strong> es un método iterativo que calcula todas las variables de la nueva iteración usando <strong>únicamente los valores del paso anterior</strong>. A diferencia de Gauss-Seidel, las actualizaciones son simultáneas, lo que hace el método naturalmente paralelizable.
+        </p>
+        <p class="card-desc">
+          Propuesto por Carl Gustav Jacob Jacobi, es conceptualmente simple y fácil de implementar. Sin embargo, converge más lentamente que Gauss-Seidel en la mayoría de los casos. Es ideal para <strong>arquitecturas de cómputo paralelo</strong>.
+        </p>
+
+        <span class="features-label">// características principales</span>
+        <ul class="features-list">
+          <li>Actualiza todas las variables simultáneamente al final de cada iteración</li>
+          <li>Requiere dos vectores de memoria: x actual y x nuevo</li>
+          <li>Naturalmente paralelizable: cada variable se calcula de forma independiente</li>
+          <li>Converge más lentamente que Gauss-Seidel en general</li>
+          <li>Requiere condición de diagonal dominante para garantizar convergencia</li>
+          <li>Fácil de implementar y analizar teóricamente</li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="features-label">// propiedades técnicas</span>
+        <table class="props-table">
+          <tr><td>Clasificación</td><td>Método iterativo</td></tr>
+          <tr><td>Complejidad por iter.</td><td>O(n²)</td></tr>
+          <tr><td>Memoria</td><td>O(n) · 2 vectores</td></tr>
+          <tr><td>Convergencia</td><td>Condicional</td></tr>
+          <tr><td>Iterativo</td><td><span class="tag-yes">Sí</span></td></tr>
+          <tr><td>Actualización</td><td>Simultánea (batch)</td></tr>
+          <tr><td>Paralelizable</td><td><span class="tag-yes">Naturalmente</span></td></tr>
+          <tr><td>Matrices dispersas</td><td><span class="tag-yes">Eficiente</span></td></tr>
+          <tr><td>Criterio convergencia</td><td>Diagonal dominante / def. positiva</td></tr>
+        </table>
+      </div>
+
+      <div class="algo-block">
+        <span class="features-label">// algoritmo paso a paso</span>
+        <ol class="algo-steps">
+          <li>Reordenar el sistema para asegurar diagonal dominante: |aᵢᵢ| &gt; Σⱼ≠ᵢ |aᵢⱼ|</li>
+          <li>Despejar cada variable: xᵢ = (bᵢ − Σⱼ≠ᵢ aᵢⱼ·xⱼ⁽ᵏ⁾) / aᵢᵢ</li>
+          <li>Inicializar x⁽⁰⁾ (vector inicial, generalmente de ceros)</li>
+          <li>En cada iteración k: calcular TODOS los xᵢ⁽ᵏ⁺¹⁾ usando SOLO los valores x⁽ᵏ⁾ anteriores</li>
+          <li>Reemplazar el vector completo: x⁽ᵏ⁾ ← x⁽ᵏ⁺¹⁾</li>
+          <li>Verificar convergencia: si ||x⁽ᵏ⁺¹⁾ − x⁽ᵏ⁾|| &lt; ε · ||x⁽ᵏ⁺¹⁾|| → detener</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       TABLA COMPARATIVA
+  ══════════════════════════════════════════════════ -->
+  <div class="section-tag" id="comparacion">// tabla comparativa global</div>
+
+  <div class="comparison-section">
+    <h3>Comparación de los Cuatro Métodos</h3>
+    <p>Resumen de características clave para seleccionar el método más adecuado según el tipo de sistema.</p>
+
+    <div class="comp-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Método</th>
+            <th>Tipo</th>
+            <th>Complejidad</th>
+            <th>Convergencia</th>
+            <th>Mejor uso</th>
+            <th>Ventaja clave</th>
+            <th>Limitación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="dot" style="background:#5af7c8"></span>Eliminación Gaussiana</td>
+            <td>Directo</td>
+            <td>O(n³)</td>
+            <td>Siempre (con pivoteo)</td>
+            <td>Sistemas medianos densos</td>
+            <td>Base de otros métodos; calcula determinante</td>
+            <td>Costoso para sistemas grandes</td>
+          </tr>
+          <tr>
+            <td><span class="dot" style="background:#7b6fef"></span>Gauss-Jordan</td>
+            <td>Directo</td>
+            <td>O(n³)</td>
+            <td>Siempre (con pivoteo)</td>
+            <td>Cálculo de inversas</td>
+            <td>Sin sustitución regresiva; calcula A⁻¹</td>
+            <td>~50% más operaciones que Gaussiana</td>
+          </tr>
+          <tr>
+            <td><span class="dot" style="background:#f7a25a"></span>Gauss-Seidel</td>
+            <td>Iterativo</td>
+            <td>O(n²) por iter.</td>
+            <td>Condicional</td>
+            <td>Sistemas grandes y dispersos</td>
+            <td>Convergencia rápida; bajo uso de memoria</td>
+            <td>Requiere diagonal dominante</td>
+          </tr>
+          <tr>
+            <td><span class="dot" style="background:#f75a8f"></span>Jacobi</td>
+            <td>Iterativo</td>
+            <td>O(n²) por iter.</td>
+            <td>Condicional</td>
+            <td>Cómputo paralelo</td>
+            <td>Paralelizable; implementación simple</td>
+            <td>Más lento que Gauss-Seidel</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Métodos Numéricos · Álgebra Lineal Computacional &nbsp;·&nbsp; <span>Eliminación Gaussiana · Gauss-Jordan · Gauss-Seidel · Jacobi</span></p>
+</footer>
+
+</body>
+</html>

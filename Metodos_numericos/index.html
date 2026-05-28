@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de errores numéricos: absoluto, relativo y porcentual">
+    <meta name="author" content="Tu Nombre">
+    <title>Calculadora de Errores Numéricos</title>
+    
+    <style>
+        /* ===================================
+           RESET Y VARIABLES
+           =================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Colores Principales */
+            --color-primary: #667eea;
+            --color-primary-dark: #5568d3;
+            --color-primary-light: #7c93f5;
+            --color-secondary: #764ba2;
+            --color-accent: #f093fb;
+            
+            /* Colores de Estado */
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+            --color-info: #3b82f6;
+            
+            /* Escala de Grises */
+            --color-gray-50: #f9fafb;
+            --color-gray-100: #f3f4f6;
+            --color-gray-200: #e5e7eb;
+            --color-gray-300: #d1d5db;
+            --color-gray-400: #9ca3af;
+            --color-gray-500: #6b7280;
+            --color-gray-600: #4b5563;
+            --color-gray-700: #374151;
+            --color-gray-800: #1f2937;
+            --color-gray-900: #111827;
+            
+            /* Tipografía */
+            --font-primary: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            --font-code: 'Courier New', 'Monaco', 'Consolas', monospace;
+            
+            /* Tamaños de Fuente */
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 2rem;
+            --font-size-4xl: 2.5rem;
+            
+            /* Espaciado */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            --spacing-3xl: 4rem;
+            
+            /* Bordes */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+            
+            /* Sombras */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            /* Transiciones */
+            --transition-fast: 150ms ease-in-out;
+            --transition-base: 250ms ease-in-out;
+            --transition-slow: 350ms ease-in-out;
+        }
+
+        /* ===================================
+           ESTILOS GLOBALES
+           =================================== */
+
+        body {
+            font-family: var(--font-primary);
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            color: var(--color-gray-800);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            min-height: 100vh;
+            padding: var(--spacing-lg);
+        }
+
+        /* ===================================
+           HEADER
+           =================================== */
+
+        .header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: var(--spacing-2xl) var(--spacing-xl);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--spacing-2xl);
+            box-shadow: var(--shadow-2xl);
+            text-align: center;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-md);
+        }
+
+        .header-title .icon {
+            font-size: var(--font-size-4xl);
+            animation: bounce 2s infinite;
+        }
+
+        .header-subtitle {
+            font-size: var(--font-size-xl);
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        /* ===================================
+           CONTAINER
+           =================================== */
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-2xl);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* ===================================
+           SECCIONES
+           =================================== */
+
+        section {
+            padding: var(--spacing-2xl) var(--spacing-xl);
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: var(--font-size-3xl);
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            font-weight: 700;
+        }
+
+        /* ===================================
+           TEORÍA
+           =================================== */
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .theory-card {
+            background: var(--color-gray-50);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            border: 2px solid var(--color-gray-200);
+            transition: all var(--transition-base);
+        }
+
+        .theory-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--color-primary);
+        }
+
+        .theory-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .theory-icon {
+            font-size: var(--font-size-3xl);
+        }
+
+        .theory-header h3 {
+            font-size: var(--font-size-xl);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .theory-description {
+            color: var(--color-gray-600);
+            margin-bottom: var(--spacing-lg);
+            line-height: 1.7;
+        }
+
+        .formula-box {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .formula-label {
+            display: block;
+            font-weight: 600;
+            color: var(--color-gray-700);
+            margin-bottom: var(--spacing-sm);
+            font-size: var(--font-size-sm);
+        }
+
+        .formula {
+            font-family: var(--font-code);
+            font-size: var(--font-size-lg);
+            color: var(--color-primary);
+            display: block;
+            font-weight: 600;
+        }
+
+        .example-box {
+            background: var(--color-gray-100);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-gray-600);
+        }
+
+        /* ===================================
+           CALCULADORA
+           =================================== */
+
+        .calculator-container {
+            background: var(--color-gray-50);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+        }
+
+        .calculator-form {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .input-label {
+            font-weight: 600;
+            color: var(--color-gray-700);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: var(--font-size-base);
+        }
+
+        .label-icon {
+            font-size: var(--font-size-lg);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: 2px solid var(--color-gray-300);
+            border-radius: var(--radius-lg);
+            font-size: var(--font-size-base);
+            font-family: var(--font-primary);
+            transition: all var(--transition-base);
+            background: white;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: var(--color-gray-400);
+        }
+
+        .input-hint {
+            font-size: var(--font-size-xs);
+            color: var(--color-gray-500);
+            font-style: italic;
+        }
+
+        /* ===================================
+           BOTONES
+           =================================== */
+
+        .button-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: var(--spacing-md) var(--spacing-xl);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-family: var(--font-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-icon {
+            font-size: var(--font-size-lg);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--color-gray-200);
+            color: var(--color-gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-gray-300);
+        }
+
+        .btn-tertiary {
+            background: var(--color-info);
+            color: white;
+        }
+
+        .btn-tertiary:hover {
+            background: #2563eb;
+        }
+
+        .btn-example {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all var(--transition-base);
+            margin-top: var(--spacing-md);
+        }
+
+        .btn-example:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* ===================================
+           RESULTADOS
+           =================================== */
+
+        .results-container {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            border: 2px solid var(--color-gray-200);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .results-container.hidden {
+            display: none;
+        }
+
+        .results-title {
+            font-size: var(--font-size-2xl);
+            color: var(--color-gray-800);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--color-gray-50) 0%, white 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            border-left: 5px solid var(--color-primary);
+            transition: all var(--transition-base);
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-absoluto {
+            border-left-color: #3b82f6;
+        }
+
+        .card-relativo {
+            border-left-color: #8b5cf6;
+        }
+
+        .card-porcentual {
+            border-left-color: #ec4899;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .result-icon {
+            font-size: var(--font-size-2xl);
+        }
+
+        .result-header h4 {
+            font-size: var(--font-size-lg);
+            color: var(--color-gray-700);
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: var(--spacing-md) 0;
+            word-break: break-all;
+        }
+
+        .result-formula {
+            font-family: var(--font-code);
+            font-size: var(--font-size-sm);
+            color: var(--color-gray-500);
+            background: var(--color-gray-100);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            display: inline-block;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .result-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-gray-600);
+        }
+
+        /* Interpretación */
+        .interpretation {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--color-warning);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .interpretation h4 {
+            color: var(--color-gray-800);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .interpretation p {
+            color: var(--color-gray-700);
+            line-height: 1.7;
+        }
+
+        .interpretation.excelente {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-left-color: var(--color-success);
+        }
+
+        .interpretation.buena {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-left-color: var(--color-info);
+        }
+
+        .interpretation.aceptable {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left-color: var(--color-warning);
+        }
+
+        .interpretation.alta {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-left-color: var(--color-error);
+        }
+
+        /* ===================================
+           EJEMPLOS
+           =================================== */
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .example-card {
+            background: var(--color-gray-50);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            border: 2px solid var(--color-gray-200);
+            transition: all var(--transition-base);
+        }
+
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--color-primary);
+        }
+
+        .example-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .example-icon {
+            font-size: var(--font-size-3xl);
+        }
+
+        .example-header h3 {
+            font-size: var(--font-size-lg);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .example-description {
+            color: var(--color-gray-600);
+            margin-bottom: var(--spacing-md);
+            font-size: var(--font-size-sm);
+        }
+
+        .example-data {
+            background: white;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .data-item.highlight {
+            background: var(--color-gray-100);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            margin-top: var(--spacing-sm);
+            border: none;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: var(--color-gray-700);
+            font-size: var(--font-size-sm);
+        }
+
+        .data-value {
+            color: var(--color-primary);
+            font-weight: 600;
+            font-family: var(--font-code);
+            font-size: var(--font-size-sm);
+        }
+
+        .data-item.highlight .data-value {
+            color: var(--color-warning);
+            font-size: var(--font-size-base);
+        }
+
+        /* ===================================
+           INFORMACIÓN
+           =================================== */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .info-card {
+            background: var(--color-gray-50);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            border: 2px solid var(--color-gray-200);
+        }
+
+        .info-card h3 {
+            font-size: var(--font-size-xl);
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: var(--spacing-sm) 0;
+            padding-left: var(--spacing-lg);
+            position: relative;
+            color: var(--color-gray-600);
+            line-height: 1.7;
+        }
+
+        .info-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
+        .info-list li strong {
+            color: var(--color-gray-800);
+        }
+
+        /* ===================================
+           FOOTER
+           =================================== */
+
+        .footer {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-2xl);
+            margin-top: var(--spacing-2xl);
+            text-align: center;
+        }
+
+        .footer-content p {
+            margin: var(--spacing-sm) 0;
+            opacity: 0.9;
+        }
+
+        /* ===================================
+           ANIMACIONES
+           =================================== */
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* ===================================
+           RESPONSIVE
+           =================================== */
+
+        @media (max-width: 768px) {
+            body {
+                padding: var(--spacing-sm);
+            }
+            
+            .header {
+                padding: var(--spacing-xl) var(--spacing-md);
+            }
+            
+            .header-title {
+                font-size: var(--font-size-2xl);
+                flex-direction: column;
+            }
+            
+            .header-subtitle {
+                font-size: var(--font-size-base);
+            }
+            
+            section {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+            
+            .section-title {
+                font-size: var(--font-size-xl);
+            }
+            
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn-primary {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .results-grid,
+            .theory-grid,
+            .examples-grid,
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-value {
+                font-size: var(--font-size-2xl);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: var(--font-size-xl);
+            }
+            
+            .result-value {
+                font-size: var(--font-size-xl);
+            }
+        }
+
+        /* ===================================
+           UTILIDADES
+           =================================== */
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">
+                <span class="icon">📊</span>
+                Calculadora de Errores Numéricos
+            </h1>
+            <p class="header-subtitle">Error Absoluto, Relativo y Porcentual</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <!-- Sección de Teoría -->
+        <section class="theory-section">
+            <h2 class="section-title">📚 Fundamentos Teóricos</h2>
+            
+            <div class="theory-grid">
+                <div class="theory-card">
+                    <div class="theory-header">
+                        <span class="theory-icon">📏</span>
+                        <h3>Error Absoluto (Ea)</h3>
+                    </div>
+                    <p class="theory-description">
+                        Es la diferencia en valor absoluto entre el valor real y el valor aproximado.
+                        Representa la magnitud del error sin importar el signo.
+                    </p>
+                    <div class="formula-box">
+                        <span class="formula-label">Fórmula:</span>
+                        <code class="formula">Ea = |Valor Real - Valor Aproximado|</code>
+                    </div>
+                    <div class="example-box">
+                        <strong>Ejemplo:</strong> Si el valor real es 100 y el aproximado es 98, entonces Ea = |100 - 98| = 2
+                    </div>
+                </div>
+
+                <div class="theory-card">
+                    <div class="theory-header">
+                        <span class="theory-icon">📊</span>
+                        <h3>Error Relativo (Er)</h3>
+                    </div>
+                    <p class="theory-description">
+                        Es el cociente entre el error absoluto y el valor real.
+                        Indica qué proporción del valor real representa el error.
+                    </p>
+                    <div class="formula-box">
+                        <span class="formula-label">Fórmula:</span>
+                        <code class="formula">Er = Ea / |Valor Real|</code>
+                    </div>
+                    <div class="example-box">
+                        <strong>Ejemplo:</strong> Si Ea = 2 y el valor real es 100, entonces Er = 2 / 100 = 0.02
+                    </div>
+                </div>
+
+                <div class="theory-card">
+                    <div class="theory-header">
+                        <span class="theory-icon">📈</span>
+                        <h3>Error Porcentual (Ep)</h3>
+                    </div>
+                    <p class="theory-description">
+                        Es el error relativo expresado en porcentaje.
+                        Es la forma más común de expresar el error en aplicaciones prácticas.
+                    </p>
+                    <div class="formula-box">
+                        <span class="formula-label">Fórmula:</span>
+                        <code class="formula">Ep = Er × 100%</code>
+                    </div>
+                    <div class="example-box">
+                        <strong>Ejemplo:</strong> Si Er = 0.02, entonces Ep = 0.02 × 100 = 2%
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Calculadora -->
+        <section class="calculator-section">
+            <h2 class="section-title">🧮 Calculadora Interactiva</h2>
+            
+            <div class="calculator-container">
+                <form id="calculatorForm" class="calculator-form">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="valorReal" class="input-label">
+                                <span class="label-icon">🎯</span>
+                                Valor Real (Exacto)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="valorReal" 
+                                class="input-field"
+                                placeholder="Ej: 3.14159"
+                                step="any"
+                                required
+                            >
+                            <span class="input-hint">Introduce el valor exacto o teórico</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="valorAproximado" class="input-label">
+                                <span class="label-icon">📐</span>
+                                Valor Aproximado (Medido)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="valorAproximado" 
+                                class="input-field"
+                                placeholder="Ej: 3.14"
+                                step="any"
+                                required
+                            >
+                            <span class="input-hint">Introduce el valor aproximado o medido</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon">🔢</span>
+                            Calcular Errores
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnLimpiar">
+                            <span class="btn-icon">🗑️</span>
+                            Limpiar
+                        </button>
+                        <button type="button" class="btn btn-tertiary" id="btnEjemplo">
+                            <span class="btn-icon">💡</span>
+                            Cargar Ejemplo
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Resultados -->
+                <div id="resultsContainer" class="results-container hidden">
+                    <h3 class="results-title">📋 Resultados del Cálculo</h3>
+                    
+                    <div class="results-grid">
+                        <div class="result-card card-absoluto">
+                            <div class="result-header">
+                                <span class="result-icon">📏</span>
+                                <h4>Error Absoluto</h4>
+                            </div>
+                            <div class="result-value" id="resultEa">-</div>
+                            <div class="result-formula">Ea = |VR - VA|</div>
+                            <p class="result-description">Diferencia absoluta entre los valores</p>
+                        </div>
+
+                        <div class="result-card card-relativo">
+                            <div class="result-header">
+                                <span class="result-icon">📊</span>
+                                <h4>Error Relativo</h4>
+                            </div>
+                            <div class="result-value" id="resultEr">-</div>
+                            <div class="result-formula">Er = Ea / |VR|</div>
+                            <p class="result-description">Error proporcional al valor real</p>
+                        </div>
+
+                        <div class="result-card card-porcentual">
+                            <div class="result-header">
+                                <span class="result-icon">📈</span>
+                                <h4>Error Porcentual</h4>
+                            </div>
+                            <div class="result-value" id="resultEp">-</div>
+                            <div class="result-formula">Ep = Er × 100%</div>
+                            <p class="result-description">Error expresado en porcentaje</p>
+                        </div>
+                    </div>
+
+                    <div class="interpretation" id="interpretation">
+                        <!-- La interpretación se generará dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Ejemplos Prácticos -->
+        <section class="examples-section">
+            <h2 class="section-title">💡 Ejemplos Prácticos</h2>
+            
+            <div class="examples-grid">
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-icon">🔬</span>
+                        <h3>Medición Científica</h3>
+                    </div>
+                    <p class="example-description">
+                        <strong>Contexto:</strong> Medición de la aceleración de la gravedad
+                    </p>
+                    <div class="example-data">
+                        <div class="data-item">
+                            <span class="data-label">Valor Real:</span>
+                            <span class="data-value">9.81 m/s²</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Valor Medido:</span>
+                            <span class="data-value">9.75 m/s²</span>
+                        </div>
+                        <div class="data-item highlight">
+                            <span class="data-label">Error Porcentual:</span>
+                            <span class="data-value">~0.61%</span>
+                        </div>
+                    </div>
+                    <button class="btn-example" onclick="cargarEjemplo(9.81, 9.75)">
+                        Probar este ejemplo
+                    </button>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-icon">🥧</span>
+                        <h3>Aproximación de π</h3>
+                    </div>
+                    <p class="example-description">
+                        <strong>Contexto:</strong> Aproximación común de pi (π)
+                    </p>
+                    <div class="example-data">
+                        <div class="data-item">
+                            <span class="data-label">Valor Real:</span>
+                            <span class="data-value">3.14159265...</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Aproximación:</span>
+                            <span class="data-value">3.14</span>
+                        </div>
+                        <div class="data-item highlight">
+                            <span class="data-label">Error Porcentual:</span>
+                            <span class="data-value">~0.05%</span>
+                        </div>
+                    </div>
+                    <button class="btn-example" onclick="cargarEjemplo(3.14159265359, 3.14)">
+                        Probar este ejemplo
+                    </button>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-icon">🏭</span>
+                        <h3>Control de Calidad</h3>
+                    </div>
+                    <p class="example-description">
+                        <strong>Contexto:</strong> Tolerancia en fabricación industrial
+                    </p>
+                    <div class="example-data">
+                        <div class="data-item">
+                            <span class="data-label">Valor Nominal:</span>
+                            <span class="data-value">100 mm</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Valor Medido:</span>
+                            <span class="data-value">98.5 mm</span>
+                        </div>
+                        <div class="data-item highlight">
+                            <span class="data-label">Error Porcentual:</span>
+                            <span class="data-value">1.5%</span>
+                        </div>
+                    </div>
+                    <button class="btn-example" onclick="cargarEjemplo(100, 98.5)">
+                        Probar este ejemplo
+                    </button>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-icon">🌡️</span>
+                        <h3>Medición de Temperatura</h3>
+                    </div>
+                    <p class="example-description">
+                        <strong>Contexto:</strong> Calibración de termómetro
+                    </p>
+                    <div class="example-data">
+                        <div class="data-item">
+                            <span class="data-label">Temperatura Real:</span>
+                            <span class="data-value">25.0 °C</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Lectura:</span>
+                            <span class="data-value">24.7 °C</span>
+                        </div>
+                        <div class="data-item highlight">
+                            <span class="data-label">Error Porcentual:</span>
+                            <span class="data-value">1.2%</span>
+                        </div>
+                    </div>
+                    <button class="btn-example" onclick="cargarEjemplo(25.0, 24.7)">
+                        Probar este ejemplo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Información Adicional -->
+        <section class="info-section">
+            <h2 class="section-title">ℹ️ Información Importante</h2>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>⚠️ Consideraciones</h3>
+                    <ul class="info-list">
+                        <li>El valor real no puede ser cero para calcular error relativo y porcentual</li>
+                        <li>Los valores deben estar en las mismas unidades</li>
+                        <li>Se usa valor absoluto para manejar valores negativos correctamente</li>
+                        <li>La precisión depende de la aritmética de punto flotante de JavaScript</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>📖 Aplicaciones</h3>
+                    <ul class="info-list">
+                        <li><strong>Ciencia:</strong> Análisis de datos experimentales</li>
+                        <li><strong>Ingeniería:</strong> Control de calidad y tolerancias</li>
+                        <li><strong>Matemáticas:</strong> Análisis de aproximaciones numéricas</li>
+                        <li><strong>Estadística:</strong> Evaluación de modelos predictivos</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>🎯 Interpretación</h3>
+                    <ul class="info-list">
+                        <li><strong>&lt; 1%:</strong> Error muy bajo - Excelente precisión</li>
+                        <li><strong>1% - 5%:</strong> Error bajo - Buena precisión</li>
+                        <li><strong>5% - 10%:</strong> Error moderado - Precisión aceptable</li>
+                        <li><strong>&gt; 10%:</strong> Error alto - Requiere revisión</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Calculadora de Errores Numéricos</p>
+            <p>Desarrollado para fines educativos en Análisis Numérico</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // ===================================
+        // CLASE CALCULADORA DE ERRORES
+        // ===================================
+
+        class CalculadoraErrores {
+            constructor(valorReal, valorAproximado) {
+                this.valorReal = valorReal;
+                this.valorAproximado = valorAproximado;
+            }
+            
+            /**
+             * Calcula el error absoluto
+             */
+            get errorAbsoluto() {
+                return Math.abs(this.valorReal - this.valorAproximado);
+            }
+            
+            /**
+             * Calcula el error relativo
+             */
+            get errorRelativo() {
+                if (this.valorReal === 0) {
+                    throw new Error("El valor real no puede ser cero para calcular el error relativo");
+                }
+                return this.errorAbsoluto / Math.abs(this.valorReal);
+            }
+            
+            /**
+             * Calcula el error porcentual
+             */
+            get errorPorcentual() {
+                return this.errorRelativo * 100;
+            }
+            
+            /**
+             * Obtiene todos los resultados calculados
+             */
+            obtenerResultados() {
+                return {
+                    valorReal: this.valorReal,
+                    valorAproximado: this.valorAproximado,
+                    errorAbsoluto: this.errorAbsoluto,
+                    errorRelativo: this.errorRelativo,
+                    errorPorcentual: this.errorPorcentual
+                };
+            }
+            
+            /**
+             * Interpreta el error porcentual
+             */
+            interpretarError() {
+                const ep = this.errorPorcentual;
+                
+                if (ep < 1) {
+                    return {
+                        nivel: 'excelente',
+                        titulo: '🎯 Precisión Excelente',
+                        mensaje: `Con un error porcentual de ${ep.toFixed(4)}%, la aproximación es extremadamente precisa. Este nivel de error es aceptable para la mayoría de aplicaciones científicas e ingenieriles de alta precisión.`,
+                        clase: 'excelente'
+                    };
+                } else if (ep < 5) {
+                    return {
+                        nivel: 'buena',
+                        titulo: '✅ Buena Precisión',
+                        mensaje: `El error porcentual de ${ep.toFixed(4)}% indica una buena precisión. Esta aproximación es adecuada para la mayoría de aplicaciones prácticas y cálculos ingenieriles.`,
+                        clase: 'buena'
+                    };
+                } else if (ep < 10) {
+                    return {
+                        nivel: 'aceptable',
+                        titulo: '⚠️ Precisión Aceptable',
+                        mensaje: `Con un error porcentual de ${ep.toFixed(4)}%, la precisión es aceptable para estimaciones generales, pero puede ser necesario mejorar la aproximación para aplicaciones que requieren mayor exactitud.`,
+                        clase: 'aceptable'
+                    };
+                } else {
+                    return {
+                        nivel: 'alta',
+                        titulo: '❌ Error Alto',
+                        mensaje: `El error porcentual de ${ep.toFixed(4)}% es considerablemente alto. Se recomienda revisar la medición o el método de aproximación para mejorar la precisión.`,
+                        clase: 'alta'
+                    };
+                }
+            }
+        }
+
+        // ===================================
+        // VARIABLES GLOBALES
+        // ===================================
+
+        let calculadoraActual = null;
+
+        // ===================================
+        // ELEMENTOS DEL DOM
+        // ===================================
+
+        const elementos = {
+            form: document.getElementById('calculatorForm'),
+            valorReal: document.getElementById('valorReal'),
+            valorAproximado: document.getElementById('valorAproximado'),
+            btnLimpiar: document.getElementById('btnLimpiar'),
+            btnEjemplo: document.getElementById('btnEjemplo'),
+            resultsContainer: document.getElementById('resultsContainer'),
+            resultEa: document.getElementById('resultEa'),
+            resultEr: document.getElementById('resultEr'),
+            resultEp: document.getElementById('resultEp'),
+            interpretation: document.getElementById('interpretation')
+        };
+
+        // ===================================
+        // FUNCIONES PRINCIPALES
+        // ===================================
+
+        /**
+         * Calcula los errores y muestra los resultados
+         */
+        function calcularErrores(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            // Obtener valores
+            const valorReal = parseFloat(elementos.valorReal.value);
+            const valorAproximado = parseFloat(elementos.valorAproximado.value);
+            
+            // Validación
+            if (isNaN(valorReal) || isNaN(valorAproximado)) {
+                mostrarAlerta('Por favor, ingrese valores numéricos válidos', 'error');
+                return;
+            }
+            
+            if (valorReal === 0) {
+                mostrarAlerta('El valor real no puede ser cero para calcular el error relativo y porcentual', 'error');
+                return;
+            }
+            
+            try {
+                // Crear instancia de calculadora
+                calculadoraActual = new CalculadoraErrores(valorReal, valorAproximado);
+                
+                // Obtener resultados
+                const resultados = calculadoraActual.obtenerResultados();
+                
+                // Mostrar resultados
+                mostrarResultados(resultados);
+                
+                // Mostrar interpretación
+                mostrarInterpretacion();
+                
+                // Log para consola
+                console.log('=== CÁLCULO DE ERRORES ===');
+                console.log(`Valor Real: ${valorReal}`);
+                console.log(`Valor Aproximado: ${valorAproximado}`);
+                console.log(`Error Absoluto: ${resultados.errorAbsoluto}`);
+                console.log(`Error Relativo: ${resultados.errorRelativo}`);
+                console.log(`Error Porcentual: ${resultados.errorPorcentual}%`);
+                console.log('==========================');
+                
+            } catch (error) {
+                mostrarAlerta(error.message, 'error');
+            }
+        }
+
+        /**
+         * Muestra los resultados en la interfaz
+         */
+        function mostrarResultados(resultados) {
+            // Formatear números
+            const ea = formatearNumero(resultados.errorAbsoluto);
+            const er = formatearNumero(resultados.errorRelativo);
+            const ep = formatearNumero(resultados.errorPorcentual);
+            
+            // Actualizar valores
+            elementos.resultEa.textContent = ea;
+            elementos.resultEr.textContent = er;
+            elementos.resultEp.textContent = `${ep}%`;
+            
+            // Mostrar contenedor de resultados con animación
+            elementos.resultsContainer.classList.remove('hidden');
+            elementos.resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        /**
+         * Muestra la interpretación del error
+         */
+        function mostrarInterpretacion() {
+            const interpretacion = calculadoraActual.interpretarError();
+            
+            elementos.interpretation.className = `interpretation ${interpretacion.clase}`;
+            elementos.interpretation.innerHTML = `
+                <h4>${interpretacion.titulo}</h4>
+                <p>${interpretacion.mensaje}</p>
+            `;
+        }
+
+        /**
+         * Formatea un número para mostrar
+         */
+        function formatearNumero(numero) {
+            // Si es muy pequeño, usar notación científica
+            if (Math.abs(numero) < 0.0001 && numero !== 0) {
+                return numero.toExponential(6);
+            }
+            
+            // Si es muy grande, usar notación científica
+            if (Math.abs(numero) > 1000000) {
+                return numero.toExponential(6);
+            }
+            
+            // Para números normales, mostrar hasta 10 decimales
+            return numero.toFixed(10).replace(/\.?0+$/, '');
+        }
+
+        /**
+         * Limpia el formulario y oculta resultados
+         */
+        function limpiarFormulario() {
+            elementos.form.reset();
+            elementos.resultsContainer.classList.add('hidden');
+            calculadoraActual = null;
+            elementos.valorReal.focus();
+        }
+
+        /**
+         * Carga un ejemplo predefinido
+         */
+        function cargarEjemploAleatorio() {
+            const ejemplos = [
+                { real: 3.14159265359, aprox: 3.14, nombre: 'Aproximación de π' },
+                { real: 9.81, aprox: 9.75, nombre: 'Gravedad terrestre' },
+                { real: 100, aprox: 98.5, nombre: 'Control de calidad' },
+                { real: 25.0, aprox: 24.7, nombre: 'Temperatura' },
+                { real: Math.E, aprox: 2.71, nombre: 'Número e' },
+                { real: 1.618033988749, aprox: 1.618, nombre: 'Proporción áurea' }
+            ];
+            
+            const ejemplo = ejemplos[Math.floor(Math.random() * ejemplos.length)];
+            cargarEjemplo(ejemplo.real, ejemplo.aprox);
+            mostrarAlerta(`Ejemplo cargado: ${ejemplo.nombre}`, 'info');
+        }
+
+        /**
+         * Carga valores específicos en el formulario
+         */
+        function cargarEjemplo(valorReal, valorAproximado) {
+            elementos.valorReal.value = valorReal;
+            elementos.valorAproximado.value = valorAproximado;
+            
+            // Calcular automáticamente
+            setTimeout(() => {
+                calcularErrores();
+            }, 100);
+        }
+
+        /**
+         * Muestra una alerta temporal
+         */
+        function mostrarAlerta(mensaje, tipo = 'info') {
+            // Crear elemento de alerta
+            const alerta = document.createElement('div');
+            alerta.className = `alerta alerta-${tipo}`;
+            alerta.textContent = mensaje;
+            
+            // Estilos
+            Object.assign(alerta.style, {
+                position: 'fixed',
+                top: '20px',
+                right: '20px',
+                padding: '15px 20px',
+                borderRadius: '8px',
+                backgroundColor: tipo === 'error' ? '#ef4444' : tipo === 'success' ? '#10b981' : '#3b82f6',
+                color: 'white',
+                fontWeight: '600',
+                boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                zIndex: '10000',
+                maxWidth: '400px',
+                animation: 'slideInRight 0.3s ease-out'
+            });
+            
+            document.body.appendChild(alerta);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                alerta.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => {
+                    document.body.removeChild(alerta);
+                }, 300);
+            }, 3000);
+        }
+
+        // ===================================
+        // EVENT LISTENERS
+        // ===================================
+
+        // Calcular al enviar formulario
+        elementos.form.addEventListener('submit', calcularErrores);
+
+        // Limpiar formulario
+        elementos.btnLimpiar.addEventListener('click', limpiarFormulario);
+
+        // Cargar ejemplo
+        elementos.btnEjemplo.addEventListener('click', cargarEjemploAleatorio);
+
+        // Permitir cálculo con Enter en inputs
+        [elementos.valorReal, elementos.valorAproximado].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calcularErrores();
+                }
+            });
+        });
+
+        // ===================================
+        // INICIALIZACIÓN
+        // ===================================
+
+        // Focus inicial en el primer input
+        window.addEventListener('DOMContentLoaded', () => {
+            elementos.valorReal.focus();
+            console.log('✅ Calculadora de Errores Numéricos cargada correctamente');
+            console.log('💡 Puedes usar la clase CalculadoraErrores en la consola');
+            console.log('Ejemplo: new CalculadoraErrores(Math.PI, 3.14).errorPorcentual');
+        });
+    </script>
+</body>
+</html>

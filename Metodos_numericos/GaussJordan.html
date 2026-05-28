@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Gauss-Jordan</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        input[type="number"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 60px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #matrix-container {
+            margin-top: 20px;
+            display: grid;
+            gap: 5px;
+            justify-content: center;
+        }
+        .matrix-row {
+            display: flex;
+            gap: 5px;
+        }
+        .output-section {
+            margin-top: 20px;
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Método de Gauss-Jordan</h1>
+        
+        <div class="input-group">
+            <label for="size">Tamaño del sistema (n):</label>
+            <input type="number" id="size" min="2" max="10" value="3">
+            <button onclick="generarMatriz()">Generar Matriz</button>
+        </div>
+
+        <div id="matrix-container"></div>
+
+        <button id="btn-resolver" style="display:none; width: 100%; margin-top: 15px;" onclick="resolverGaussJordan()">Resolver Sistema</button>
+
+        <div id="output" class="output-section"></div>
+    </div>
+
+    <script>
+        let n = 0;
+
+        // 1. Generar la cuadrícula de inputs dinámicamente
+        function generarMatriz() {
+            n = parseInt(document.getElementById('size').value);
+            const container = document.getElementById('matrix-container');
+            container.innerHTML = ''; // Limpiar matriz anterior
+
+            if (isNaN(n) || n < 2) {
+                alert("Por favor ingresa un tamaño válido (mínimo 2).");
+                return;
+            }
+
+            for (let i = 0; i < n; i++) {
+                let row = document.createElement('div');
+                row.className = 'matrix-row';
+                
+                for (let j = 0; j <= n; j++) {
+                    let input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = 'any'; // Permitir decimales
+                    input.id = `cell-${i}-${j}`;
+                    input.placeholder = j === n ? 'b' + (i+1) : 'x' + (j+1);
+                    // Un pequeño borde visual para separar la matriz aumentada
+                    if (j === n) input.style.borderLeft = "2px solid #e74c3c"; 
+                    row.appendChild(input);
+                }
+                container.appendChild(row);
+            }
+
+            document.getElementById('btn-resolver').style.display = 'block';
+            document.getElementById('output').style.display = 'none';
+        }
+
+        // 2. Lógica principal de Gauss-Jordan
+        function resolverGaussJordan() {
+            let output = document.getElementById('output');
+            output.innerHTML = ''; 
+            output.style.display = 'block';
+
+            // Leer los valores de los inputs a una matriz 2D
+            let A = [];
+            for (let i = 0; i < n; i++) {
+                A[i] = [];
+                for (let j = 0; j <= n; j++) {
+                    let val = parseFloat(document.getElementById(`cell-${i}-${j}`).value);
+                    if (isNaN(val)) val = 0; // Si dejan un cuadro vacío, asume 0
+                    A[i][j] = val;
+                }
+            }
+
+            log(`Matriz Original:\n${formatearMatriz(A)}`);
+
+            // PROCESO GAUSS-JORDAN
+            for (let i = 0; i < n; i++) {
+                // Validar pivote
+                if (A[i][i] === 0) {
+                    log(`\n❌ Error: pivote cero en la fila ${i+1}, no se puede resolver con este script básico.`);
+                    return;
+                }
+
+                // Hacer pivote = 1
+                let pivote = A[i][i];
+                for (let j = 0; j <= n; j++) {
+                    A[i][j] = A[i][j] / pivote;
+                }
+
+                // Hacer ceros en el resto de la columna
+                for (let k = 0; k < n; k++) {
+                    if (k !== i) {
+                        let factor = A[k][i];
+                        for (let j = 0; j <= n; j++) {
+                            A[k][j] = A[k][j] - factor * A[i][j];
+                        }
+                    }
+                }
+
+                // Mostrar paso a paso
+                log(`\nMatriz en iteración ${i + 1}:\n${formatearMatriz(A)}`);
+            }
+
+            // IMPRIMIR SOLUCIÓN FINAL
+            log("\n✨ Solución:");
+            for (let i = 0; i < n; i++) {
+                log(`x${i + 1} = ${A[i][n].toFixed(4)}`);
+            }
+        }
+
+        // Función auxiliar para imprimir texto en el div de resultados
+        function log(texto) {
+            document.getElementById('output').innerHTML += texto + '\n';
+        }
+
+        // Función auxiliar para formatear la matriz simulando el System.out.printf de Java
+        function formatearMatriz(A) {
+            let str = "";
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j <= n; j++) {
+                    // Formatea a 4 decimales y alinea a la derecha
+                    str += A[i][j].toFixed(4).padStart(10, ' ') + " ";
+                }
+                str += "\n";
+            }
+            return str;
+        }
+    </script>
+</body>
+</html>

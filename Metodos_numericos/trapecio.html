@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Método del Trapecio — Métodos Numéricos</title>
+  <link rel="stylesheet" href="trapecio.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+  <div class="page-bg">
+    <div class="dots-grid"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="homer-block">
+        <img id="homer-img" src="" alt="Homero Simpson" class="homer-img">
+        <div class="speech-bubble">
+          <p id="homer-quote">"¡D'oh! El trapecio no es solo una figura... ¡también integra funciones!"</p>
+        </div>
+      </div>
+      <div class="title-block">
+        <span class="method-badge">MÉTODO #1</span>
+        <h1 class="main-title">Regla del<br><span class="accent">Trapecio</span></h1>
+        <p class="subtitle">Integración Numérica — Métodos Numéricos</p>
+        <a href="simpson.html" class="nav-link">Ir a Simpson 1/3 →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <section class="theory-section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>Fundamento Teórico</h2>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h3>Fórmula General</h3>
+          <div class="formula-block">
+            <code>∫[a,b] f(x)dx ≈ (h/2)·[f(x₀) + 2f(x₁) + 2f(x₂) + ... + 2f(xₙ₋₁) + f(xₙ)]</code>
+            <code class="formula-sub">donde: h = (b − a) / n</code>
+          </div>
+        </div>
+        <div class="theory-card">
+          <h3>Coeficientes</h3>
+          <div class="coeff-row">
+            <span class="coeff c1">1</span>
+            <span class="coeff c2">2</span>
+            <span class="coeff c2">2</span>
+            <span class="coeff dots">···</span>
+            <span class="coeff c2">2</span>
+            <span class="coeff c1">1</span>
+          </div>
+          <p class="coeff-label">Extremos ×1 — Interiores ×2</p>
+        </div>
+        <div class="theory-card">
+          <h3>Error de Truncamiento</h3>
+          <div class="formula-block small">
+            <code>E_t ≈ −(b−a)³ / (12n²) · f''(ξ)</code>
+          </div>
+          <p class="theory-note">El error disminuye con el cuadrado de n.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="calc-section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>Calculadora</h2>
+      </div>
+
+      <div class="calc-layout">
+        <div class="inputs-panel">
+          <div class="input-row">
+            <div class="input-group">
+              <label for="func">Función f(x)</label>
+              <select id="func">
+                <option value="x2">f(x) = x²</option>
+                <option value="x3">f(x) = x³</option>
+                <option value="sinx">f(x) = sin(x)</option>
+                <option value="cosx">f(x) = cos(x)</option>
+                <option value="ex">f(x) = eˣ</option>
+                <option value="sqrt">f(x) = √x</option>
+                <option value="x2p1">f(x) = x² + 1</option>
+                <option value="logx">f(x) = ln(x)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="n-val">Subintervalos (n)</label>
+              <input type="number" id="n-val" value="4" min="1" max="200" step="1">
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="a-val">Límite inferior (a)</label>
+              <input type="number" id="a-val" value="0" step="0.5">
+            </div>
+            <div class="input-group">
+              <label for="b-val">Límite superior (b)</label>
+              <input type="number" id="b-val" value="2" step="0.5">
+            </div>
+          </div>
+
+          <div class="error-msg" id="err-msg"></div>
+
+          <button class="calc-btn" onclick="calcular()">
+            <span class="btn-icon">🧮</span>
+            CALCULAR INTEGRAL
+          </button>
+
+          <div class="result-panel" id="result-panel">
+            <div class="result-top">
+              <span class="result-label">Resultado aproximado</span>
+              <span class="result-value" id="result-val">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Valor exacto:</span><span class="rv" id="exact-val">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Error absoluto:</span><span class="rv" id="abs-err">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Error relativo:</span><span class="rv" id="rel-err">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Tamaño de h:</span><span class="rv" id="h-val">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-panel">
+          <div class="steps-header">Desarrollo paso a paso</div>
+          <div class="steps-body" id="steps-body">
+            <p class="steps-placeholder">Ingresa los valores y presiona Calcular...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>Visualización Gráfica</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="mainChart" role="img" aria-label="Gráfica del método del trapecio"></canvas>
+      </div>
+    </section>
+
+    <section class="example-section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>Ejemplo Resuelto</h2>
+      </div>
+      <div class="example-card">
+        <div class="example-header">
+          <img id="homer-example" src="" alt="Homero" class="homer-mini">
+          <div>
+            <h3>Ejercicio: Integrar f(x) = x² en [0, 2] con n = 4</h3>
+            <p class="example-note">Resuelto paso a paso por Homero — con ayuda de la cerveza Duff 🍺</p>
+          </div>
+        </div>
+        <div class="example-steps">
+          <div class="ex-step"><span class="ex-num">1</span><code>h = (2−0)/4 = 0.5</code></div>
+          <div class="ex-step"><span class="ex-num">2</span><code>x₀=0, x₁=0.5, x₂=1, x₃=1.5, x₄=2</code></div>
+          <div class="ex-step"><span class="ex-num">3</span><code>f(0)=0, f(0.5)=0.25, f(1)=1, f(1.5)=2.25, f(2)=4</code></div>
+          <div class="ex-step"><span class="ex-num">4</span><code>Σ = 1·0 + 2·0.25 + 2·1 + 2·2.25 + 1·4 = 11</code></div>
+          <div class="ex-step highlight"><span class="ex-num">✓</span><code>Resultado = (0.5/2)·11 = 2.75 &nbsp;|&nbsp; Exacto = 8/3 ≈ 2.6667</code></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <img id="homer-footer" src="" alt="" class="homer-footer-img">
+      <p>"Las matemáticas son como la cerveza Duff: <br>entre más subintervalos, más sabrosa la aproximación." — <strong>Homero J. Simpson</strong></p>
+      <a href="simpson.html" class="footer-link">Ver Regla de Simpson →</a>
+    </div>
+  </footer>
+
+  <script src="trapecio.js"></script>
+</body>
+</html>
